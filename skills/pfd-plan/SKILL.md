@@ -12,6 +12,7 @@ PFD では、どの判断にも「何を見て決めたか」を描く必要が�
 
 ## 流れ
 
+0. 出力先を決める
 1. ゴールを1文にする
 2. コードを読んで事実を集める
 3. 終点から逆算して PFD を描く
@@ -19,7 +20,7 @@ PFD では、どの判断にも「何を見て決めたか」を描く必要が�
 5. チェックリストで直す
 6. HTML にして渡す
 
-パスはこの SKILL.md のディレクトリからの相対パスです。
+コマンドは**作業対象のリポジトリのルート**で実行します。`$SKILL` はこの SKILL.md があるフォルダです（`scripts/`・`assets/`・`references/` はその中）。
 
 ---
 
@@ -57,6 +58,11 @@ PFD では、どの判断にも「何を見て決めたか」を描く必要が�
 ---
 
 ## 手順
+
+### 0. 出力先を決める
+
+`node $SKILL/scripts/resolve-output.mjs` を実行し、`references/output-location.md` の手順に従います。
+計画書は、その結果の `dirs.plans` に置きます。
 
 ### 1. ゴールを1文にする
 
@@ -130,7 +136,7 @@ flowchart LR
 
 ### 6. HTML にして渡す
 
-`assets/md3-doc.html` を `docs/understanding/plans/YYYYMMDD-<slug>.html` にコピーし、`{{…}}` を埋めます（リポジトリに別の慣例があればそれに従う）。
+`$SKILL/assets/md3-doc.html` を `<dirs.plans>/YYYYMMDD-<slug>.html` にコピーし、`{{…}}` を埋めます。
 
 | セクション | 内容 |
 |---|---|

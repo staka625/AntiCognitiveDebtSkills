@@ -12,13 +12,13 @@ Wizardry は1問ずつ、比較表や図と一緒に見せます。
 
 ## 流れ
 
-1. grilling が入っているか確認する
+1. grilling が入っているか確認し、出力先を決める
 2. grilling の進め方で、いま聞ける問いを決める
 3. 問いをウィザードにして開く
 4. 回答を受け取り、決定ログに残す
 5. 問いがなくなるまで 2〜4 を繰り返す
 
-パスはこの SKILL.md のディレクトリからの相対パスです。
+コマンドは**作業対象のリポジトリのルート**で実行します。`$SKILL` はこの SKILL.md があるフォルダです（`scripts/`・`assets/`・`references/` はその中）。
 
 ---
 
@@ -27,7 +27,7 @@ Wizardry は1問ずつ、比較表や図と一緒に見せます。
 使えるスキル一覧に `grilling` があるか見ます。見えなければ次を実行します。
 
 ```bash
-bash scripts/check-grilling.sh   # 見つかればパスを表示して終了コード 0
+bash $SKILL/scripts/check-grilling.sh   # 見つかればパスを表示して終了コード 0
 ```
 
 **見つからなければ、先へ進まず次を伝えます。**
@@ -45,6 +45,9 @@ bash scripts/check-grilling.sh   # 見つかればパスを表示して終了コ
 > 導入後にもう一度呼んでください。導入せずに続ける場合は「このまま」と言ってください。
 
 「このまま」と言われたときだけ、下の手順2の原則で続けます。その場合は「grilling ほど厳密ではない」と一言添えます。
+
+続けて出力先を決めます。`node $SKILL/scripts/resolve-output.mjs` を実行し、`references/output-location.md` の手順に従います。
+以下の `<dirs.xxx>` は、その結果の `dirs` の値です。
 
 ## 2. 問いを決める
 
@@ -79,9 +82,9 @@ bash scripts/check-grilling.sh   # 見つかればパスを表示して終了コ
 作って開きます。
 
 ```bash
-D=docs/understanding/wizard; mkdir -p $D
-node scripts/fill.mjs  assets/md3-stepper.html data.json $D/<slug>-r<N>.html
-node scripts/serve.mjs $D/<slug>-r<N>.html --out $D/<slug>-r<N>.answers.json
+D=<dirs.wizard>; mkdir -p "$D"
+node $SKILL/scripts/fill.mjs  $SKILL/assets/md3-stepper.html data.json $D/<slug>-r<N>.html
+node $SKILL/scripts/serve.mjs $D/<slug>-r<N>.html --out $D/<slug>-r<N>.answers.json
 ```
 
 | `serve.mjs` の出力 | すること |
@@ -100,7 +103,7 @@ node scripts/serve.mjs $D/<slug>-r<N>.html --out $D/<slug>-r<N>.answers.json
 | `note` | 判断の理由・条件として必ず読む |
 | メモに「わからない」「違いが説明できない」 | 決める前に `learn` で学ぶことを勧める |
 
-決まったことを `docs/understanding/decisions/<slug>.md` に追記します。
+決まったことを `<dirs.decisions>/<slug>.md` に追記します。
 
 ```markdown
 ## <問い>

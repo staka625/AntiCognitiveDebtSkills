@@ -12,15 +12,21 @@ diff 画面はファイル単位で並ぶので、処理の流れとは順番が
 
 ## 流れ
 
+0. 出力先を決める
 1. 変更と目的を集める
 2. 型情報で影響範囲を洗い出す
 3. 入口からドメインの順に並べる
 4. ステップと問いを書いて開く
 5. 回答を受け取り、コメント案にまとめる
 
-パスはこの SKILL.md のディレクトリからの相対パスです。
+コマンドは**作業対象のリポジトリのルート**で実行します。`$SKILL` はこの SKILL.md があるフォルダです（`scripts/`・`assets/`・`references/` はその中）。
 
 ---
+
+## 0. 出力先を決める
+
+`node $SKILL/scripts/resolve-output.mjs` を実行し、`references/output-location.md` の手順に従います。
+以下の `<dirs.xxx>` は、その結果の `dirs` の値です。
 
 ## 1. 変更と目的を集める
 
@@ -83,9 +89,9 @@ diff に出てこないけれど振る舞いが変わる箇所を見つけます
 作って開きます。
 
 ```bash
-D=docs/understanding/reviews; mkdir -p $D
-node scripts/fill.mjs  assets/md3-stepper.html review.json $D/<pr>.html
-node scripts/serve.mjs $D/<pr>.html --out $D/<pr>.answers.json
+D=<dirs.reviews>; mkdir -p "$D"
+node $SKILL/scripts/fill.mjs  $SKILL/assets/md3-stepper.html review.json $D/<pr>.html
+node $SKILL/scripts/serve.mjs $D/<pr>.html --out $D/<pr>.answers.json
 ```
 
 レビューページと回答は個人の作業物です。チームの方針がなければコミットせず、`.gitignore` を提案します。

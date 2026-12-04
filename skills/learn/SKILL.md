@@ -12,15 +12,21 @@ description: Teach the human, not the agent — build a ~5-minute, 3-step intera
 
 ## 流れ
 
+0. 出力先を決める
 1. つまずきを特定する
 2. 手元のコードから素材を集める
 3. レッスンを作って開く
 4. 採点して次を提案する
 5. 記録する
 
-パスはこの SKILL.md のディレクトリからの相対パスです。
+コマンドは**作業対象のリポジトリのルート**で実行します。`$SKILL` はこの SKILL.md があるフォルダです（`scripts/`・`assets/`・`references/` はその中）。
 
 ---
+
+## 0. 出力先を決める
+
+`node $SKILL/scripts/resolve-output.mjs` を実行し、`references/output-location.md` の手順に従います。
+以下の `<dirs.xxx>` は、その結果の `dirs` の値です。
 
 ## 1. つまずきを特定する
 
@@ -65,9 +71,9 @@ description: Teach the human, not the agent — build a ~5-minute, 3-step intera
 作って開きます。
 
 ```bash
-D=docs/understanding/learning; mkdir -p $D
-node scripts/fill.mjs  assets/md3-stepper.html lesson.json $D/<YYYYMMDD>-<slug>.html
-node scripts/serve.mjs $D/<YYYYMMDD>-<slug>.html --out $D/<YYYYMMDD>-<slug>.answers.json
+D=<dirs.learning>; mkdir -p "$D"
+node $SKILL/scripts/fill.mjs  $SKILL/assets/md3-stepper.html lesson.json $D/<YYYYMMDD>-<slug>.html
+node $SKILL/scripts/serve.mjs $D/<YYYYMMDD>-<slug>.html --out $D/<YYYYMMDD>-<slug>.answers.json
 ```
 
 URL を伝えて回答を待ちます。ブラウザを開けない環境では、HTML を直接開いてもらい、ダウンロードされた JSON を受け取ります。
@@ -91,7 +97,7 @@ URL を伝えて回答を待ちます。ブラウザを開けない環境では�
 
 ## 5. 記録する
 
-`docs/understanding/learning/<YYYYMMDD>-<slug>.md` に残します。
+`<dirs.learning>/<YYYYMMDD>-<slug>.md` に残します。
 
 ```markdown
 # <トピック>

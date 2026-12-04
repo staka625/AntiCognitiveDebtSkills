@@ -68,12 +68,31 @@ flowchart LR
 
 ---
 
-## できるファイル
+## できるファイルと置き場所
 
-リポジトリの `docs/understanding/` に置きます。
+置き場所は**リポジトリの流儀に合わせて決めます**（`docs/` に決め打ちしません）。
 
-| フォルダ | 中身 | コミット |
+| 優先 | 決め方 | 例 |
 |---|---|---|
+| 1 | 設定ファイル `.anti-cognitive-debt.json` | `{ "outputDir": "Documents/Understanding" }` |
+| 2 | `AGENTS.md` / `CLAUDE.md` / `CONTRIBUTING.md` などに書かれた規約 | |
+| 3 | 既存のドキュメント用フォルダ（`Documents/`、`docs/`、`doc/` など） | `Documents/` があれば `Documents/Understanding/` |
+| 4 | 見つからなければ、リポジトリの種類から候補を出して1回だけ聞く | .NET なら `Documents` を提案 |
+
+聞いた答えは `.anti-cognitive-debt.json` に保存されます。コミットしてチームで共有するのがおすすめです。
+フォルダ名の大文字・小文字は既存フォルダに合わせます（`Documents/Understanding/Plans`、`docs/understanding/plans`）。
+
+| 種類 | 中身 | コミット |
+|---|---|---|
+| `plans` | 計画書（pfd-plan） | おすすめ |
+| `decisions` | 決定ログ（wizardry） | おすすめ |
+| `learning` | レッスンと学習記録（learn） | おすすめ |
+| `wizard` | ウィザード画面と回答 | 任意 |
+| `reviews` | レビュー画面と回答 | しない（個人の作業物） |
+
+詳しくは [`templates/src/output-location.md`](templates/src/output-location.md)。
+
+---|---|---|
 | `plans/` | 計画書（pfd-plan） | おすすめ |
 | `decisions/` | 決定ログ（wizardry） | おすすめ |
 | `learning/` | レッスンと学習記録（learn） | おすすめ |
@@ -144,7 +163,8 @@ node scripts/validate.mjs   # CI と同じ検証
 
 - `skills/*/assets/*.html`
 - `skills/*/references/stepper-data.md`
-- `skills/*/scripts/serve.mjs`, `fill.mjs`
+- `skills/*/references/output-location.md`
+- `skills/*/scripts/serve.mjs`, `fill.mjs`, `resolve-output.mjs`
 
 各スキルは、単体でコピーしても動くように必要なファイルを自分のフォルダに持っています。
 

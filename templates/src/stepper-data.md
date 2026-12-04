@@ -3,8 +3,8 @@
 The stepper page is rendered entirely from JSON. Write the JSON to a file, then embed it:
 
 ```bash
-node <skill>/scripts/fill.mjs <skill>/assets/md3-stepper.html data.json out.html
-node <skill>/scripts/serve.mjs out.html --out answers.json     # opens browser, waits for answers
+node $SKILL/scripts/fill.mjs $SKILL/assets/md3-stepper.html data.json out.html
+node $SKILL/scripts/serve.mjs out.html --out answers.json     # opens browser, waits for answers
 ```
 
 `fill.mjs` validates the data and escapes it, so never paste JSON into the HTML by hand.
