@@ -1,5 +1,7 @@
 /* ===== MD3 core runtime: theme, Mermaid (themed by MD3 tokens), zoom/pan viewer, snackbar ===== */
 import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+// Stop Mermaid's own on-load pass: it would render hidden diagrams (text measured as 0) with the default theme.
+mermaid.initialize({ startOnLoad: false });
 
 const root = document.documentElement;
 

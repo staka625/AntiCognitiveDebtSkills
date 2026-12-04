@@ -3,65 +3,105 @@ name: guided-review
 description: Turn a PR or diff into a guided, step-by-step review that rebuilds the change's structure for the reviewer — affected code found with type information (references/callers/implementations), reordered from the entry point (UI/route/CLI/job) toward the domain and persistence, bundled into steps that each say what changed, why, and how it connects, with 1–3 active check questions per step. Use when asked to review or understand a PR, diff, branch or commit range, especially AI-written ones; also for "guided review", "ガイド付きレビュー", "このPRを理解したい".
 ---
 
-# Guided Review — 理解のための並びでレビューする
+# Guided Review
 
-レビューで時間を取られるのは、変更がどうつながっているかを自分で再構成する作業だ。diff 画面はファイル単位で並ぶので、処理の流れとは順番が合わない。
-このスキルは、変更を処理の流れの順に並べ直してから見せる。各ステップに問いを付け、レビューを「眺める」から「確かめる」に変える。
+> 変更を**処理の流れの順**に並べ直し、各ステップに問いを付けてレビューしてもらう。
 
-パスはこの SKILL.md のディレクトリからの相対パス。
+diff 画面はファイル単位で並ぶので、処理の流れとは順番が合いません。レビューする人は、つながりを頭の中で組み立て直すことになります。
+このスキルはその組み立てを先に済ませ、レビューを「眺める」から「確かめる」に変えます。
 
-## 1. 変更を集める
+## 流れ
 
-- 対象を決める。PR 番号なら `gh pr view <n> --json title,body,baseRefName,headRefName,commits` と `gh pr diff <n>`。ブランチやコミット範囲なら `git diff <base>...<head>` と `git log <base>..<head>`。
-- PR の説明、コミットメッセージ、関連 issue から **変更の目的** を1〜2文でまとめる。目的が読み取れなければ、その旨を最初のステップに書く。
+1. 変更と目的を集める
+2. 型情報で影響範囲を洗い出す
+3. 入口からドメインの順に並べる
+4. ステップと問いを書いて開く
+5. 回答を受け取り、コメント案にまとめる
 
-## 2. 型情報で影響範囲を洗い出す
+パスはこの SKILL.md のディレクトリからの相対パスです。
 
-diff に出てこないが、振る舞いが変わる箇所を見つける。
+---
 
-- 変更された公開シンボル（関数、メソッド、型、フィールド、API スキーマ、DB カラム）を列挙する。
-- 各シンボルの **参照・呼び出し元・実装・オーバーライド** を型情報で引く。使える手段の順：
-  1. エージェントの LSP / コードインテリジェンス機能（find references、call hierarchy、go to implementation）
-  2. 言語のツール。TypeScript: `tsc --noEmit` で型エラーを確認し、tsserver/ts-morph で参照を引く。Python: pyright。Go: `gopls references` / `gopls call_hierarchy`。Rust: rust-analyzer。Java/Kotlin: IDE または コンパイラ出力。
-  3. 上が使えないときだけ grep。そのときは「型情報なし」と明記する。
-- 型が変わった箇所は、コンパイルが通っても意味が変わる呼び出し元がないかを見る（nullable 化、単位の変化、例外の追加、順序の変化）。
+## 1. 変更と目的を集める
 
-## 3. 入口からドメインへ並べ替える
+| 対象 | コマンド |
+|---|---|
+| PR | `gh pr view <n> --json title,body,baseRefName,headRefName,commits` と `gh pr diff <n>` |
+| ブランチ・範囲 | `git diff <base>...<head>` と `git log <base>..<head>` |
 
-- 変更が通る **実行の流れ** を描く：入口（画面、ルート/ハンドラ、CLI、ジョブ/イベント）→ アプリケーション層 → ドメイン → 永続化・外部連携。
-- この流れに沿ってステップに束ねる。目安は **3〜8ステップ**。1ステップは「一緒に読まないと意味が分からない変更のまとまり」。
-- テスト、マイグレーション、設定、生成物は、関係する本体のステップに添える。独立した読みどころがあるときだけ単独のステップにする。
-- 横断的な変更（リネーム、整形）は最後に「機械的な変更」としてまとめる。
+PR の説明、コミットメッセージ、関連 issue から、**変更の目的**を1〜2文にまとめます。目的が読み取れなければ、そう書きます。
+
+## 2. 影響範囲を洗い出す
+
+diff に出てこないけれど振る舞いが変わる箇所を見つけます。
+
+1. 変更された公開シンボル（関数、型、フィールド、API、DB カラム）を並べる。
+2. それぞれの**参照・呼び出し元・実装**を型情報で引く。
+
+| 使える順 | 手段 |
+|---|---|
+| 1 | エージェントの LSP 機能（参照検索、呼び出し階層、実装へ移動） |
+| 2 | 言語のツール：TypeScript は `tsc --noEmit` と tsserver、Python は pyright、Go は `gopls references` / `gopls call_hierarchy`、Rust は rust-analyzer |
+| 3 | grep（このときは「型情報なし」と明記する） |
+
+型が変わった箇所は、コンパイルが通っても意味が変わる呼び出し元がないか見ます（null になりうる、単位が変わる、例外が増える、順序が変わる）。
+
+## 3. 並べる
+
+処理の流れに沿って並べます。
+
+```
+入口（画面・ルート・CLI・ジョブ） → アプリケーション層 → ドメイン → 永続化・外部連携
+```
+
+- ステップは **3〜8個** が目安です。1ステップは「一緒に読まないと意味が分からない変更のまとまり」です。
+- テスト、マイグレーション、設定は、関係する本体のステップに添えます。
+- リネームや整形などの機械的な変更は、最後にまとめます。
 
 ## 4. ステップを書く
 
-`kind: "review"` のステッパーにする。データ形式は `references/stepper-data.md` を参照。
+`kind: "review"` のステッパーにします。データ形式は `references/stepper-data.md` にあります。
 
-- `intro`：目的、変更の規模（ファイル数、追加/削除行）、全体の流れの Mermaid 図（ステップ番号を入れる）、レビューのしかた。
-- 各ステップ：
-  - `title`：何が起きる場所か。例「注文 API が割引コードを受け取る」
-  - `body`：次の3つを書く。推測で埋めず、根拠のない「なぜ」は「意図不明」と書く。
-    - **何が変わったか**
-    - **なぜ**：PR の説明・コードから。不明なら「意図不明」と明記
-    - **前後とどうつながるか**：前のステップから何を受け取り、次に何を渡すか
-  - `code`：該当 hunk（`diff: true`、`file` は `path:line`）。長い hunk は要所だけにする。diff 外の影響箇所は `diff: false` で引用する。
-  - `diagrams`：順序や分岐が読みどころなら sequence / flowchart。
-  - `questions`：**確認点を1〜3問**。読めば答えられる、具体的な問いにする。
-    - 例：「キャッシュの無効化はコミットの前か後か」「この関数が null を返すのはどの場合か」「既存の呼び出し元 X はこの変更で挙動が変わるか」
-    - コードから答えが一意に決まる問いは `single` に `correct` と `explanation` を付ける。
-    - 判断を問うものは `text` にする（「このリトライ回数は妥当か、理由とともに」）。
-    - 各ステップの最後に任意の `text` 問「気になった点（レビューコメント候補）」を置く（`required: false`）。
+**最初のステップ（`intro`）**：目的、規模（ファイル数、追加/削除行）、ステップ番号入りの全体図（Mermaid）。
+
+**各ステップ**
+
+| 項目 | 書くこと |
+|---|---|
+| `title` | 何が起きる場所か（例「注文 API が割引コードを受け取る」） |
+| `body` | **何が**変わったか / **なぜ**（根拠がなければ「意図不明」） / 前後と**どうつながるか** |
+| `code` | 該当する hunk（`diff: true`、`file` に `path:line`）。diff 外の影響箇所は `diff: false` |
+| `diagrams` | 順序や分岐が読みどころのとき |
+| `questions` | 確認の問いを1〜3個（下の表）＋任意の「気になった点」 |
+
+| 問いの種類 | 書き方 | 例 |
+|---|---|---|
+| コードから答えが決まる | `single` ＋ `correct` ＋ `explanation` | 「キャッシュの無効化はコミットの前か後か」 |
+| 判断を問う | `text` | 「このリトライ回数は妥当か、理由とともに」 |
+| 気になった点 | `text`、`required: false` | 「気になった点（レビューコメント候補）」 |
+
+作って開きます。
 
 ```bash
-mkdir -p docs/understanding/reviews
-node scripts/fill.mjs assets/md3-stepper.html review.json docs/understanding/reviews/<pr-or-range>.html
-node scripts/serve.mjs docs/understanding/reviews/<pr-or-range>.html --out docs/understanding/reviews/<pr-or-range>.answers.json
+D=docs/understanding/reviews; mkdir -p $D
+node scripts/fill.mjs  assets/md3-stepper.html review.json $D/<pr>.html
+node scripts/serve.mjs $D/<pr>.html --out $D/<pr>.answers.json
 ```
 
-レビューページと回答は個人の作業物なので、チームの方針がなければコミットしない（`.gitignore` を提案してよい）。
+レビューページと回答は個人の作業物です。チームの方針がなければコミットせず、`.gitignore` を提案します。
 
 ## 5. 回答を受け取る
 
-- 誤答には、正しいコード位置を示して短く補足する。誤答が続くステップは、ステップの書き方か変更そのものが分かりにくいサインとして指摘する。
-- 「気になった点」をレビューコメント案にまとめる。各案は `path:line`、指摘、提案の形にする。
-- **PR へのコメント投稿はユーザーに確認してから行う。** 承認・却下の判断はユーザーがする。
+| 回答 | すること |
+|---|---|
+| 誤答 | 正しいコード位置を示して短く補足する |
+| 同じステップで誤答が続く | 書き方か変更そのものが分かりにくいサインとして伝える |
+| 気になった点 | `path:line` / 指摘 / 提案 の形でコメント案にする |
+
+---
+
+## やらないこと
+
+- ユーザーの確認なしに PR へコメントを投稿すること
+- 承認・却下を決めること（決めるのはユーザー）
+- 根拠のない「なぜ」を推測で書くこと

@@ -287,3 +287,19 @@ footer { color: var(--md-sys-color-on-surface-variant); text-align: center; padd
 .step-actions .spacer { flex: 1; }
 .md-button:disabled { opacity: .38; cursor: default; }
 .summary-table td:first-child { white-space: nowrap; color: var(--md-sys-color-on-surface-variant); }
+
+/* ===== Japanese readability =====
+   MD3 type tokens are tuned for Latin text; CJK needs more leading. Keep sizes, raise line-height,
+   and cap the measure of running text so lines stay comfortable to read. */
+:lang(ja) body, :lang(ja) .md-body-large { line-height: 28px; letter-spacing: .3px; }
+:lang(ja) .md-body-medium { line-height: 22px; letter-spacing: .2px; }
+:lang(ja) .md-body-small { line-height: 18px; }
+:lang(ja) .md-title-medium, :lang(ja) .md-title-small { line-height: 1.6; }
+:lang(ja) .md-headline-small, :lang(ja) .md-headline-medium, :lang(ja) .md-title-large { line-height: 1.45; }
+main p, main li, .step-body, .hero p, .callout > div { max-width: 46em; }
+main p, .step-body p { margin: 0 0 16px; }
+.md-table td, .md-table th { line-height: 1.6; padding-top: 8px; padding-bottom: 8px; }
+.option .desc { margin-top: 2px; }
+/* Diagrams measure their own text: don't let body typography leak into the SVG. */
+pre.mermaid, pre.mermaid svg { letter-spacing: normal; line-height: 1.5; white-space: normal; }
+pre.mermaid svg p { margin: 0; max-width: none; }

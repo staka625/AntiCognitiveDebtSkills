@@ -303,6 +303,22 @@ footer { color: var(--md-sys-color-on-surface-variant); text-align: center; padd
 .step-actions .spacer { flex: 1; }
 .md-button:disabled { opacity: .38; cursor: default; }
 .summary-table td:first-child { white-space: nowrap; color: var(--md-sys-color-on-surface-variant); }
+
+/* ===== Japanese readability =====
+   MD3 type tokens are tuned for Latin text; CJK needs more leading. Keep sizes, raise line-height,
+   and cap the measure of running text so lines stay comfortable to read. */
+:lang(ja) body, :lang(ja) .md-body-large { line-height: 28px; letter-spacing: .3px; }
+:lang(ja) .md-body-medium { line-height: 22px; letter-spacing: .2px; }
+:lang(ja) .md-body-small { line-height: 18px; }
+:lang(ja) .md-title-medium, :lang(ja) .md-title-small { line-height: 1.6; }
+:lang(ja) .md-headline-small, :lang(ja) .md-headline-medium, :lang(ja) .md-title-large { line-height: 1.45; }
+main p, main li, .step-body, .hero p, .callout > div { max-width: 46em; }
+main p, .step-body p { margin: 0 0 16px; }
+.md-table td, .md-table th { line-height: 1.6; padding-top: 8px; padding-bottom: 8px; }
+.option .desc { margin-top: 2px; }
+/* Diagrams measure their own text: don't let body typography leak into the SVG. */
+pre.mermaid, pre.mermaid svg { letter-spacing: normal; line-height: 1.5; white-space: normal; }
+pre.mermaid svg p { margin: 0; max-width: none; }
 </style>
 </head>
 <body>
@@ -517,6 +533,8 @@ const MD_ICONS = {"account_tree":"M604-120v-125H450v-410h-93v130H80v-315h277v125
   "zoom_out":"M796-121 533-384q-30 26-70 40.5T378-329q-108 0-183-75t-75-181q0-106 75-181t182-75q106 0 180.5 75T632-585q0 43-14 83t-42 75l264 262-44 44ZM377-389q81 0 138-57.5T572-585q0-81-57-138.5T377-781q-82 0-139.5 57.5T180-585q0 81 57.5 138.5T377-389ZM275-556v-60h201v60H275Z"};
 /* ===== MD3 core runtime: theme, Mermaid (themed by MD3 tokens), zoom/pan viewer, snackbar ===== */
 import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+// Stop Mermaid's own on-load pass: it would render hidden diagrams (text measured as 0) with the default theme.
+mermaid.initialize({ startOnLoad: false });
 
 const root = document.documentElement;
 
