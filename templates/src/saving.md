@@ -1,13 +1,18 @@
 # 作業フォルダと保存
 
-このスキルが作るファイルは、**まずリポジトリの外の一時フォルダに作ります。**
+このスキルが作るファイルは、**まずエージェントの作業フォルダ（リポジトリの外）に作ります。**
 リポジトリに置くかどうか、どこに置くかを決めるのはユーザーです。
 
-## 1. 一時フォルダを作る
+## 1. 作業フォルダを決める
+
+使っているツールが一時ファイル用のフォルダを指定していれば（Claude Code の scratchpad など）、それを `--base` に渡します。
 
 ```bash
-D=$(node $SKILL/scripts/workspace.mjs temp <kind>)   # 例: /tmp/anti-cognitive-debt/myapp-1a2b3c4d/plans
+D=$(node $SKILL/scripts/workspace.mjs temp <kind> --base <作業フォルダ>)   # 例: <作業フォルダ>/anti-cognitive-debt/plans
 ```
+
+指定がなければ `--base` を省きます。OS の一時フォルダの下に、リポジトリごとのフォルダができます（例: `/tmp/anti-cognitive-debt/myapp-1a2b3c4d/plans`）。
+リポジトリの中は `--base` に指定できません。
 
 | `<kind>` | 使うスキル | 中身 |
 |---|---|---|
@@ -17,8 +22,7 @@ D=$(node $SKILL/scripts/workspace.mjs temp <kind>)   # 例: /tmp/anti-cognitive-
 | `learning` | learn | レッスンと学習メモ |
 | `reviews` | guided-review | レビュー画面と回答 |
 
-- フォルダは OS の一時フォルダの下に、リポジトリごとに分けて作られます。
-- ファイルを渡すときは、**一時フォルダのパスであること**を必ず添えます（再起動などで消えることがあります）。
+- ファイルを渡すときは、フルパスと、**一時的な場所であること**を必ず添えます（セッション終了や再起動で消えることがあります）。
 
 ## 2. 保存するか聞く
 

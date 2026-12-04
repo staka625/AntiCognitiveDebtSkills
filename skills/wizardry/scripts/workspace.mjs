@@ -1,7 +1,9 @@
 #!/usr/bin/env node
-// Where files go: work in a temp folder outside the repository; save into the repository only when the user says so.
+// Where files go: work in the agent's work folder (outside the repository); save into the repository only when the user says so.
 //
-//   node workspace.mjs temp <kind>               create and print the temp folder for <kind>
+//   node workspace.mjs temp <kind> [--base <dir>] create and print the work folder for <kind>
+//                                                --base: the agent's own work folder (e.g. a session scratchpad);
+//                                                without it, a per-repository folder under the OS temp directory
 //   node workspace.mjs suggest <kind> [name]     JSON: candidate folders in the repository to save into
 //   node workspace.mjs remember <kind> <dir>     remember the chosen folder in .anti-cognitive-debt.json (ask first)
 //
@@ -26,6 +28,7 @@ const SUBDIRS = {                                                               
 const args = process.argv.slice(2);
 const flag = (n) => { const i = args.indexOf(n); if (i < 0) return undefined; const v = args[i + 1]; args.splice(i, 2); return v; };
 const cwdArg = flag("--cwd");
+const baseArg = flag("--base");
 const [cmd, kind, extra] = args;
 const exists = (p) => stat(p).then(() => true, () => false);
 const fail = (m) => { console.error(m); process.exit(2); };
@@ -46,10 +49,11 @@ if (!cwdArg && (here + sep).startsWith(root + sep))
 const rel = (p) => relative(root, p).split(sep).join("/") || ".";
 const readConfig = async () => JSON.parse(await readFile(join(root, CONFIG), "utf8").catch(() => "{}"));
 
-// temp: a per-repository folder under the OS temp directory (never inside the repository)
+// temp: the agent's work folder if given, else a per-repository folder under the OS temp directory
 if (cmd === "temp") {
   const id = `${basename(root)}-${createHash("sha1").update(root).digest("hex").slice(0, 8)}`;
-  const dir = join(tmpdir(), "anti-cognitive-debt", id, kind);
+  if (baseArg && (resolve(baseArg) + sep).startsWith(root + sep)) fail(`--base must be outside the repository: ${resolve(baseArg)}`);
+  const dir = baseArg ? join(resolve(baseArg), "anti-cognitive-debt", kind) : join(tmpdir(), "anti-cognitive-debt", id, kind);
   await mkdir(dir, { recursive: true });
   console.log(dir);
   process.exit(0);

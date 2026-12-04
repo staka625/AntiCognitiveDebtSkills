@@ -12,7 +12,7 @@ Wizardry は1問ずつ、比較表や図と一緒に見せます。
 
 ## 流れ
 
-1. grilling が入っているか確認し、一時フォルダを用意する
+1. grilling が入っているか確認し、作業フォルダを用意する
 2. grilling の進め方で、いま聞ける問いを決める
 3. 問いをウィザードにして開く
 4. 回答を受け取り、決定ログに残す
@@ -46,12 +46,14 @@ bash $SKILL/scripts/check-grilling.sh   # 見つかればパスを表示して�
 
 「このまま」と言われたときだけ、下の手順2の原則で続けます。その場合は「grilling ほど厳密ではない」と一言添えます。
 
-続けて一時フォルダを用意します。ファイルはまずリポジトリの外に作ります（保存の流れは `references/saving.md`）。
+続けて作業フォルダを用意します。ファイルはまずリポジトリの外に作ります（保存の流れは `references/saving.md`）。
 
 ```bash
-W=$(node $SKILL/scripts/workspace.mjs temp wizard)      # ウィザード画面と回答
-L=$(node $SKILL/scripts/workspace.mjs temp decisions)   # 決定ログ
+W=$(node $SKILL/scripts/workspace.mjs temp wizard --base <作業フォルダ>)      # ウィザード画面と回答
+L=$(node $SKILL/scripts/workspace.mjs temp decisions --base <作業フォルダ>)   # 決定ログ
 ```
+
+`<作業フォルダ>` は、使っているツールが一時ファイル用に指定しているフォルダです（Claude Code の scratchpad など）。指定がなければ `--base` ごと省きます（OS の一時フォルダを使います）。
 
 ## 2. 問いを決める
 
@@ -121,7 +123,7 @@ node $SKILL/scripts/serve.mjs $W/<slug>-r<N>.html --out $W/<slug>-r<N>.answers.j
 
 聞ける問いがなくなったら、決定ログの要約を見せ、共有理解に達したかを確認します。
 
-続けて決定ログのパス（一時フォルダにあること）を伝え、**「保管しますか？」**と聞きます。
+続けて決定ログのパス（一時的な場所であること）を伝え、**「保管しますか？」**と聞きます。
 はいなら `references/saving.md` の手順3で置き場所を選んでもらい、そこへコピーします。ウィザード画面と回答は、頼まれたときだけ保存します。
 
 ---

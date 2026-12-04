@@ -12,7 +12,7 @@ description: Teach the human, not the agent — build a ~5-minute, 3-step intera
 
 ## 流れ
 
-0. 一時フォルダを用意する
+0. 作業フォルダを用意する
 1. つまずきを特定する
 2. 手元のコードから素材を集める
 3. レッスンを作って開く
@@ -23,11 +23,13 @@ description: Teach the human, not the agent — build a ~5-minute, 3-step intera
 
 ---
 
-## 0. 一時フォルダを用意する
+## 0. 作業フォルダを用意する
 
 ```bash
-D=$(node $SKILL/scripts/workspace.mjs temp learning)
+D=$(node $SKILL/scripts/workspace.mjs temp learning --base <作業フォルダ>)
 ```
+
+`<作業フォルダ>` は、使っているツールが一時ファイル用に指定しているフォルダです（Claude Code の scratchpad など）。指定がなければ `--base` ごと省きます（OS の一時フォルダを使います）。
 
 レッスンと学習メモは個人の作業物なので、リポジトリの外に作ります。ユーザーが「保存して」と言ったときだけ、`references/saving.md` の手順3で置き場所を決めます。
 
@@ -99,7 +101,7 @@ URL を伝えて回答を待ちます。ブラウザを開けない環境では�
 
 ## 5. 記録する
 
-`$D/<YYYYMMDD>-<slug>.md` に残し、パス（一時フォルダにあること）を伝えます。
+`$D/<YYYYMMDD>-<slug>.md` に残し、パス（一時的な場所であること）を伝えます。
 
 ```markdown
 # <トピック>
