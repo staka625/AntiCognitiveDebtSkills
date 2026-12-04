@@ -12,11 +12,11 @@ Wizardry は1問ずつ、比較表や図と一緒に見せます。
 
 ## 流れ
 
-1. grilling が入っているか確認し、出力先を決める
+1. grilling が入っているか確認し、一時フォルダを用意する
 2. grilling の進め方で、いま聞ける問いを決める
 3. 問いをウィザードにして開く
 4. 回答を受け取り、決定ログに残す
-5. 問いがなくなるまで 2〜4 を繰り返す
+5. 問いがなくなるまで 2〜4 を繰り返し、決定ログを保管するか聞く
 
 コマンドは**作業対象のリポジトリのルート**で実行します。`$SKILL` はこの SKILL.md があるフォルダです（`scripts/`・`assets/`・`references/` はその中）。
 
@@ -46,8 +46,12 @@ bash $SKILL/scripts/check-grilling.sh   # 見つかればパスを表示して�
 
 「このまま」と言われたときだけ、下の手順2の原則で続けます。その場合は「grilling ほど厳密ではない」と一言添えます。
 
-続けて出力先を決めます。`node $SKILL/scripts/resolve-output.mjs` を実行し、`references/output-location.md` の手順に従います。
-以下の `<dirs.xxx>` は、その結果の `dirs` の値です。
+続けて一時フォルダを用意します。ファイルはまずリポジトリの外に作ります（保存の流れは `references/saving.md`）。
+
+```bash
+W=$(node $SKILL/scripts/workspace.mjs temp wizard)      # ウィザード画面と回答
+L=$(node $SKILL/scripts/workspace.mjs temp decisions)   # 決定ログ
+```
 
 ## 2. 問いを決める
 
@@ -82,9 +86,8 @@ bash $SKILL/scripts/check-grilling.sh   # 見つかればパスを表示して�
 作って開きます。
 
 ```bash
-D=<dirs.wizard>; mkdir -p "$D"
-node $SKILL/scripts/fill.mjs  $SKILL/assets/md3-stepper.html data.json $D/<slug>-r<N>.html
-node $SKILL/scripts/serve.mjs $D/<slug>-r<N>.html --out $D/<slug>-r<N>.answers.json
+node $SKILL/scripts/fill.mjs  $SKILL/assets/md3-stepper.html data.json $W/<slug>-r<N>.html
+node $SKILL/scripts/serve.mjs $W/<slug>-r<N>.html --out $W/<slug>-r<N>.answers.json
 ```
 
 | `serve.mjs` の出力 | すること |
@@ -103,7 +106,7 @@ node $SKILL/scripts/serve.mjs $D/<slug>-r<N>.html --out $D/<slug>-r<N>.answers.j
 | `note` | 判断の理由・条件として必ず読む |
 | メモに「わからない」「違いが説明できない」 | 決める前に `learn` で学ぶことを勧める |
 
-決まったことを `<dirs.decisions>/<slug>.md` に追記します。
+決まったことを `$L/<slug>.md` に追記します。
 
 ```markdown
 ## <問い>
@@ -118,9 +121,13 @@ node $SKILL/scripts/serve.mjs $D/<slug>-r<N>.html --out $D/<slug>-r<N>.answers.j
 
 聞ける問いがなくなったら、決定ログの要約を見せ、共有理解に達したかを確認します。
 
+続けて決定ログのパス（一時フォルダにあること）を伝え、**「保管しますか？」**と聞きます。
+はいなら `references/saving.md` の手順3で置き場所を選んでもらい、そこへコピーします。ウィザード画面と回答は、頼まれたときだけ保存します。
+
 ---
 
 ## やらないこと
 
 - 確認が取れる前に実装を始めること
 - 人に事実を聞くこと（事実は自分で調べる）
+- 聞かずにリポジトリへ保存・コミットすること

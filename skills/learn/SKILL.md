@@ -12,7 +12,7 @@ description: Teach the human, not the agent — build a ~5-minute, 3-step intera
 
 ## 流れ
 
-0. 出力先を決める
+0. 一時フォルダを用意する
 1. つまずきを特定する
 2. 手元のコードから素材を集める
 3. レッスンを作って開く
@@ -23,10 +23,13 @@ description: Teach the human, not the agent — build a ~5-minute, 3-step intera
 
 ---
 
-## 0. 出力先を決める
+## 0. 一時フォルダを用意する
 
-`node $SKILL/scripts/resolve-output.mjs` を実行し、`references/output-location.md` の手順に従います。
-以下の `<dirs.xxx>` は、その結果の `dirs` の値です。
+```bash
+D=$(node $SKILL/scripts/workspace.mjs temp learning)
+```
+
+レッスンと学習メモは個人の作業物なので、リポジトリの外に作ります。ユーザーが「保存して」と言ったときだけ、`references/saving.md` の手順3で置き場所を決めます。
 
 ## 1. つまずきを特定する
 
@@ -71,7 +74,6 @@ description: Teach the human, not the agent — build a ~5-minute, 3-step intera
 作って開きます。
 
 ```bash
-D=<dirs.learning>; mkdir -p "$D"
 node $SKILL/scripts/fill.mjs  $SKILL/assets/md3-stepper.html lesson.json $D/<YYYYMMDD>-<slug>.html
 node $SKILL/scripts/serve.mjs $D/<YYYYMMDD>-<slug>.html --out $D/<YYYYMMDD>-<slug>.answers.json
 ```
@@ -97,7 +99,7 @@ URL を伝えて回答を待ちます。ブラウザを開けない環境では�
 
 ## 5. 記録する
 
-`<dirs.learning>/<YYYYMMDD>-<slug>.md` に残します。
+`$D/<YYYYMMDD>-<slug>.md` に残し、パス（一時フォルダにあること）を伝えます。
 
 ```markdown
 # <トピック>

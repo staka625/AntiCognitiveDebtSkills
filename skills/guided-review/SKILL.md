@@ -12,7 +12,7 @@ diff 画面はファイル単位で並ぶので、処理の流れとは順番が
 
 ## 流れ
 
-0. 出力先を決める
+0. 一時フォルダを用意する
 1. 変更と目的を集める
 2. 型情報で影響範囲を洗い出す
 3. 入口からドメインの順に並べる
@@ -23,10 +23,13 @@ diff 画面はファイル単位で並ぶので、処理の流れとは順番が
 
 ---
 
-## 0. 出力先を決める
+## 0. 一時フォルダを用意する
 
-`node $SKILL/scripts/resolve-output.mjs` を実行し、`references/output-location.md` の手順に従います。
-以下の `<dirs.xxx>` は、その結果の `dirs` の値です。
+```bash
+D=$(node $SKILL/scripts/workspace.mjs temp reviews)
+```
+
+レビューページと回答は個人の作業物なので、リポジトリの外に作ります。ユーザーが「保存して」と言ったときだけ、`references/saving.md` の手順3で置き場所を決めます。
 
 ## 1. 変更と目的を集める
 
@@ -89,12 +92,9 @@ diff に出てこないけれど振る舞いが変わる箇所を見つけます
 作って開きます。
 
 ```bash
-D=<dirs.reviews>; mkdir -p "$D"
 node $SKILL/scripts/fill.mjs  $SKILL/assets/md3-stepper.html review.json $D/<pr>.html
 node $SKILL/scripts/serve.mjs $D/<pr>.html --out $D/<pr>.answers.json
 ```
-
-レビューページと回答は個人の作業物です。チームの方針がなければコミットせず、`.gitignore` を提案します。
 
 ## 5. 回答を受け取る
 

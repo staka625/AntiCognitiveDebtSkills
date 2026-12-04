@@ -70,36 +70,30 @@ flowchart LR
 
 ## できるファイルと置き場所
 
-置き場所は**リポジトリの流儀に合わせて決めます**（`docs/` に決め打ちしません）。
+ファイルは**まずリポジトリの外の一時フォルダに作ります**（OS の一時フォルダの下に、リポジトリごと）。
+リポジトリに置くかどうか、どこに置くかはユーザーが決めます。
 
-| 優先 | 決め方 | 例 |
+| できるもの | スキル | 保存 |
 |---|---|---|
-| 1 | 設定ファイル `.anti-cognitive-debt.json` | `{ "outputDir": "Documents/Understanding" }` |
-| 2 | `AGENTS.md` / `CLAUDE.md` / `CONTRIBUTING.md` などに書かれた規約 | |
-| 3 | 既存のドキュメント用フォルダ（`Documents/`、`docs/`、`doc/` など） | `Documents/` があれば `Documents/Understanding/` |
-| 4 | 見つからなければ、リポジトリの種類から候補を出して1回だけ聞く | .NET なら `Documents` を提案 |
+| 計画書 | pfd-plan | 渡したあとに「保管しますか？」と聞く |
+| 決定ログ | wizardry | 最後に「保管しますか？」と聞く |
+| ウィザード画面と回答 | wizardry | 「保存して」と言われたときだけ |
+| レッスンと学習メモ | learn | 「保存して」と言われたときだけ |
+| レビュー画面と回答 | guided-review | 「保存して」と言われたときだけ |
 
-聞いた答えは `.anti-cognitive-debt.json` に保存されます。コミットしてチームで共有するのがおすすめです。
-フォルダ名の大文字・小文字は既存フォルダに合わせます（`Documents/Understanding/Plans`、`docs/understanding/plans`）。
+保存するときは、リポジトリの構成から置き場所の候補を出して選んでもらいます。
 
-| 種類 | 中身 | コミット |
-|---|---|---|
-| `plans` | 計画書（pfd-plan） | おすすめ |
-| `decisions` | 決定ログ（wizardry） | おすすめ |
-| `learning` | レッスンと学習記録（learn） | おすすめ |
-| `wizard` | ウィザード画面と回答 | 任意 |
-| `reviews` | レビュー画面と回答 | しない（個人の作業物） |
+| リポジトリ | 候補の例 |
+|---|---|
+| `Documents/` がある（.NET など） | `Documents/Plans`、`Documents` |
+| `docs/adr` がある | 決定ログは `docs/adr` |
+| ドキュメント用フォルダがない .NET | `Documents/Plans` |
+| ドキュメント用フォルダがない、それ以外 | `docs/plans` |
 
-詳しくは [`templates/src/output-location.md`](templates/src/output-location.md)。
+`AGENTS.md` などに決まりがあればそれに従い、候補にない場所も選べます。
+選んだ場所を「次回も使う」と答えたときだけ、`.anti-cognitive-debt.json` に覚えます。コミットは頼まれたときだけです。
 
----|---|---|
-| `plans/` | 計画書（pfd-plan） | おすすめ |
-| `decisions/` | 決定ログ（wizardry） | おすすめ |
-| `learning/` | レッスンと学習記録（learn） | おすすめ |
-| `wizard/` | ウィザード画面と回答 | 任意 |
-| `reviews/` | レビュー画面と回答 | しない（個人の作業物） |
-
-計画・決定・学習をコミットしておくと、あとから「なぜ」を辿れます。
+詳しくは [`templates/src/saving.md`](templates/src/saving.md)。
 
 ---
 
@@ -163,8 +157,8 @@ node scripts/validate.mjs   # CI と同じ検証
 
 - `skills/*/assets/*.html`
 - `skills/*/references/stepper-data.md`
-- `skills/*/references/output-location.md`
-- `skills/*/scripts/serve.mjs`, `fill.mjs`, `resolve-output.mjs`
+- `skills/*/references/saving.md`
+- `skills/*/scripts/serve.mjs`, `fill.mjs`, `workspace.mjs`
 
 各スキルは、単体でコピーしても動くように必要なファイルを自分のフォルダに持っています。
 

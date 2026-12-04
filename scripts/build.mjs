@@ -17,8 +17,8 @@ const built = {
   "serve.mjs": await src("serve.mjs"),
   "fill.mjs": await src("fill.mjs"),
   "stepper-data.md": await src("stepper-data.md"),
-  "resolve-output.mjs": await src("resolve-output.mjs"),
-  "output-location.md": await src("output-location.md"),
+  "workspace.mjs": await src("workspace.mjs"),
+  "saving.md": await src("saving.md"),
 };
 const targets = {
   "templates/md3-doc.html": "md3-doc.html",
@@ -36,14 +36,14 @@ const targets = {
   "skills/learn/references/stepper-data.md": "stepper-data.md",
   "skills/guided-review/scripts/fill.mjs": "fill.mjs",
   "skills/guided-review/references/stepper-data.md": "stepper-data.md",
-  "skills/pfd-plan/scripts/resolve-output.mjs": "resolve-output.mjs",
-  "skills/pfd-plan/references/output-location.md": "output-location.md",
-  "skills/wizardry/scripts/resolve-output.mjs": "resolve-output.mjs",
-  "skills/wizardry/references/output-location.md": "output-location.md",
-  "skills/learn/scripts/resolve-output.mjs": "resolve-output.mjs",
-  "skills/learn/references/output-location.md": "output-location.md",
-  "skills/guided-review/scripts/resolve-output.mjs": "resolve-output.mjs",
-  "skills/guided-review/references/output-location.md": "output-location.md",
+  "skills/pfd-plan/scripts/workspace.mjs": "workspace.mjs",
+  "skills/pfd-plan/references/saving.md": "saving.md",
+  "skills/wizardry/scripts/workspace.mjs": "workspace.mjs",
+  "skills/wizardry/references/saving.md": "saving.md",
+  "skills/learn/scripts/workspace.mjs": "workspace.mjs",
+  "skills/learn/references/saving.md": "saving.md",
+  "skills/guided-review/scripts/workspace.mjs": "workspace.mjs",
+  "skills/guided-review/references/saving.md": "saving.md",
 };
 const check = process.argv.includes("--check");
 let stale = 0;
