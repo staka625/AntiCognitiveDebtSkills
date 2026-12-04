@@ -88,6 +88,8 @@ docs/understanding/
 
 どちらも MD3 のトークン（色、文字サイズ、角丸、影、ホバー時の重ね色、動き）に沿っています。
 
+アイコンは Material Symbols（Outlined、Apache-2.0）を SVG としてテンプレートに埋め込んでいるので、アイコンフォントの読み込みは不要です。外部フォントを読み込めない環境でも表示が崩れません。`<span class="md-icon">info</span>` のように名前を書くと SVG に置き換わります。使える名前は [`icons.js`](templates/src/icons.js) にあります。追加するときは `scripts/gen-icons.mjs` で生成し直してください。
+
 **Mermaid 図はすべて拡大縮小できます**:
 
 - ホイールやピンチで拡大縮小

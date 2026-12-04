@@ -114,7 +114,9 @@ a { color: var(--md-sys-color-primary); }
 code, pre { font-family: var(--md-ref-typeface-mono); }
 :not(pre) > code { background: var(--md-sys-color-surface-container-high); padding: 2px 6px; border-radius: var(--md-sys-shape-corner-extra-small); font-size: .9em; }
 pre { background: var(--md-sys-color-surface-container-highest); padding: 16px; border-radius: var(--md-sys-shape-corner-medium); overflow:auto; font-size: 14px; line-height: 20px; }
-.material-symbols-outlined { display: inline-block; width: 1em; overflow: hidden; white-space: nowrap; font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; font-size: 24px; line-height: 1; user-select: none; }
+.md-icon { display: inline-block; width: 1em; height: 1em; font-size: 24px; line-height: 1; overflow: hidden; flex: none; vertical-align: middle; user-select: none; }
+.md-icon:not(:has(svg)) { color: transparent; }  /* hide the ligature name until the SVG is in place */
+.md-icon > svg { display: block; width: 100%; height: 100%; fill: currentColor; }
 
 /* State layer helper */
 .md-state { position: relative; overflow: hidden; }
@@ -140,7 +142,7 @@ pre { background: var(--md-sys-color-surface-container-highest); padding: 16px; 
 /* ===== Buttons ===== */
 .md-button { height: 40px; padding: 0 24px; border-radius: var(--md-sys-shape-corner-full); border: 0; cursor: pointer;
   display: inline-flex; align-items: center; gap: 8px; font: 500 14px/20px var(--md-ref-typeface-plain); letter-spacing: .1px; text-decoration:none; }
-.md-button .material-symbols-outlined { font-size: 18px; margin-left: -8px; }
+.md-button .md-icon { font-size: 18px; margin-left: -8px; }
 .md-button.filled   { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
 .md-button.tonal    { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
 .md-button.outlined { background: transparent; color: var(--md-sys-color-primary); border: 1px solid var(--md-sys-color-outline); }
@@ -172,12 +174,12 @@ pre { background: var(--md-sys-color-surface-container-highest); padding: 16px; 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .md-chip { height: 32px; padding: 0 16px; display: inline-flex; align-items: center; gap: 8px; border-radius: var(--md-sys-shape-corner-small);
   border: 1px solid var(--md-sys-color-outline); color: var(--md-sys-color-on-surface-variant); font: 500 14px/20px var(--md-ref-typeface-plain); letter-spacing:.1px; background: transparent; }
-.md-chip.assist .material-symbols-outlined { font-size: 18px; color: var(--md-sys-color-primary); margin-left: -8px; }
+.md-chip.assist .md-icon { font-size: 18px; color: var(--md-sys-color-primary); margin-left: -8px; }
 
 /* ===== List ===== */
 .md-list { list-style: none; margin: 0; padding: 8px 0; border-radius: var(--md-sys-shape-corner-medium); background: var(--md-sys-color-surface-container-low); }
 .md-list li { display: flex; align-items: center; gap: 16px; min-height: 56px; padding: 8px 24px 8px 16px; }
-.md-list li .material-symbols-outlined { color: var(--md-sys-color-on-surface-variant); }
+.md-list li .md-icon { color: var(--md-sys-color-on-surface-variant); }
 .md-list li + li { border-top: 1px solid var(--md-sys-color-outline-variant); }
 .md-list .supporting { color: var(--md-sys-color-on-surface-variant); }
 
@@ -267,7 +269,7 @@ footer { color: var(--md-sys-color-on-surface-variant); text-align: center; padd
 .option.wrong { border-color: var(--md-sys-color-error); }
 .badge { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border-radius: var(--md-sys-shape-corner-small);
   background: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container); font: 500 12px/16px var(--md-ref-typeface-plain); letter-spacing: .5px; }
-.badge .material-symbols-outlined { font-size: 16px; }
+.badge .md-icon { font-size: 16px; }
 
 /* Outlined text field */
 .md-text-field { position: relative; margin-top: 16px; }

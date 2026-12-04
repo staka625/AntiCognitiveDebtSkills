@@ -71,5 +71,6 @@ If the browser cannot reach the server (for example, the file was opened directl
 
 - One idea per step. A step that needs scrolling past several screens should be split.
 - Diagrams are zoomable (wheel / pinch / buttons / fullscreen); still keep each one focused.
+- Icons in body HTML: `<span class="md-icon">info</span>` (inline SVG; names are listed in the template's `MD_ICONS`).
 - Body HTML is rendered as-is: only put content you wrote. Escape user or repository text that may contain `<`.
 - Mermaid labels with parentheses, colons or quotes must be quoted: `A["保存する (hash)"]`.

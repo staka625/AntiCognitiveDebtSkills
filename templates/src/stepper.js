@@ -27,13 +27,13 @@ function renderCode(c) {
     const cls = c.diff ? (l.startsWith("+") ? "add" : l.startsWith("-") ? "del" : "") : "";
     return cls ? `<span class="${cls}">${esc(l)}</span>` : esc(l) + "\n";
   }).join("");
-  return `<div class="code-block"><div class="file md-label-large"><span class="material-symbols-outlined">code</span>${esc(c.file ?? "")}</div><pre><code>${lines}</code></pre></div>`;
+  return `<div class="code-block"><div class="file md-label-large"><span class="md-icon">code</span>${esc(c.file ?? "")}</div><pre><code>${lines}</code></pre></div>`;
 }
 function renderQuestion(q) {
   const opts = (q.options ?? []).map((o) => `
     <label class="option md-state" data-value="${esc(o.value)}">
       <input type="${q.type === "multi" ? "checkbox" : "radio"}" name="${esc(q.id)}" value="${esc(o.value)}">
-      <div><div class="label md-body-large">${esc(o.label)}${o.recommended ? ' <span class="badge"><span class="material-symbols-outlined">thumb_up</span>推奨</span>' : ""}</div>
+      <div><div class="label md-body-large">${esc(o.label)}${o.recommended ? ' <span class="badge"><span class="md-icon">thumb_up</span>推奨</span>' : ""}</div>
       ${o.description ? `<div class="desc md-body-medium">${esc(o.description)}</div>` : ""}</div>
     </label>`).join("");
   const other = q.allowOther ? `
@@ -90,7 +90,7 @@ function grade(q) {
   const ok = a.value?.length === q.correct.length && q.correct.every((v) => a.value.includes(v));
   box.querySelectorAll(".option").forEach((o) => { o.classList.toggle("correct", q.correct.includes(o.dataset.value));
     o.classList.toggle("wrong", a.value?.includes(o.dataset.value) && !q.correct.includes(o.dataset.value)); });
-  box.querySelector(".feedback").innerHTML = `<div class="callout ${ok ? "tip" : "warning"}"><span class="material-symbols-outlined">${ok ? "check_circle" : "cancel"}</span>
+  box.querySelector(".feedback").innerHTML = `<div class="callout ${ok ? "tip" : "warning"}"><span class="md-icon">${ok ? "check_circle" : "cancel"}</span>
     <div class="md-body-medium"><strong>${ok ? "正解" : "不正解"}</strong>${q.explanation ?? ""}</div></div>`;
   a.correct = ok; checked.add(q.id);
 }
@@ -125,7 +125,7 @@ function update() {
   const checkBtn = document.getElementById("checkBtn"); checkBtn.hidden = !ungraded.length;
   checkBtn.disabled = !ungraded.every(isAnswered);
   const next = document.getElementById("nextBtn");
-  next.innerHTML = s.finish ? '<span class="material-symbols-outlined">send</span>送信' : '次へ<span class="material-symbols-outlined" style="margin:0 -8px 0 0">arrow_forward</span>';
+  next.innerHTML = s.finish ? '<span class="md-icon">send</span>送信' : '次へ<span class="md-icon" style="margin:0 -8px 0 0">arrow_forward</span>';
   next.disabled = !stepComplete(s) || (s.finish && document.body.dataset.sent === "1");
 }
 

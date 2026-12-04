@@ -15,7 +15,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&family=Roboto+Mono&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0" rel="stylesheet">
 <style>
 /*@include md3.css*/
 </style>
@@ -23,13 +22,13 @@
 <body>
 
 <header class="md-top-app-bar" id="appBar">
-  <span class="material-symbols-outlined" aria-hidden="true">description</span>
+  <span class="md-icon" aria-hidden="true">description</span>
   <h1 class="title md-title-large" style="margin:0">{{TITLE}}</h1>
   <button class="md-icon-button md-state" id="themeToggle" aria-label="テーマ切替" title="テーマ切替">
-    <span class="material-symbols-outlined">dark_mode</span>
+    <span class="md-icon">dark_mode</span>
   </button>
   <button class="md-icon-button md-state" onclick="window.print()" aria-label="印刷" title="印刷">
-    <span class="material-symbols-outlined">print</span>
+    <span class="md-icon">print</span>
   </button>
 </header>
 
@@ -45,15 +44,15 @@
       <h2 class="md-display-small" style="margin:8px 0 0">{{TITLE}}</h2>
       <p class="md-body-large">{{SUMMARY}}</p>
       <div class="chips">
-        <span class="md-chip assist"><span class="material-symbols-outlined">calendar_today</span>{{DATE}}</span>
-        <span class="md-chip assist"><span class="material-symbols-outlined">folder</span>{{SCOPE}}</span>
+        <span class="md-chip assist"><span class="md-icon">calendar_today</span>{{DATE}}</span>
+        <span class="md-chip assist"><span class="md-icon">folder</span>{{SCOPE}}</span>
       </div>
     </div>
 
     <section class="md-section" id="overview">
       <h2 class="md-headline-small">概要</h2>
       <p class="md-body-large">{{OVERVIEW}}</p>
-      <div class="callout info"><span class="material-symbols-outlined">info</span><div class="md-body-medium">{{KEY_POINT}}</div></div>
+      <div class="callout info"><span class="md-icon">info</span><div class="md-body-medium">{{KEY_POINT}}</div></div>
     </section>
 
     <section class="md-section" id="diagram">
@@ -62,11 +61,11 @@
       <figure class="diagram">
         <div class="diagram-toolbar">
           <span class="caption md-title-small">{{DIAGRAM_CAPTION}}</span>
-          <button class="md-icon-button md-state" data-action="zoom-out" aria-label="縮小" title="縮小 (-)"><span class="material-symbols-outlined">zoom_out</span></button>
+          <button class="md-icon-button md-state" data-action="zoom-out" aria-label="縮小" title="縮小 (-)"><span class="md-icon">zoom_out</span></button>
           <span class="zoom-level md-label-medium">100%</span>
-          <button class="md-icon-button md-state" data-action="zoom-in" aria-label="拡大" title="拡大 (+)"><span class="material-symbols-outlined">zoom_in</span></button>
-          <button class="md-icon-button md-state" data-action="fit" aria-label="全体表示" title="全体表示 (0)"><span class="material-symbols-outlined">fit_screen</span></button>
-          <button class="md-icon-button md-state" data-action="fullscreen" aria-label="全画面" title="全画面"><span class="material-symbols-outlined">fullscreen</span></button>
+          <button class="md-icon-button md-state" data-action="zoom-in" aria-label="拡大" title="拡大 (+)"><span class="md-icon">zoom_in</span></button>
+          <button class="md-icon-button md-state" data-action="fit" aria-label="全体表示" title="全体表示 (0)"><span class="md-icon">fit_screen</span></button>
+          <button class="md-icon-button md-state" data-action="fullscreen" aria-label="全画面" title="全画面"><span class="md-icon">fullscreen</span></button>
         </div>
         <div class="diagram-viewport" tabindex="0" aria-label="図: ドラッグで移動、ホイールで拡大縮小">
           <div class="diagram-stage">
@@ -92,8 +91,8 @@ flowchart LR
       </div>
       <h3 class="md-title-large">一覧</h3>
       <ul class="md-list">
-        <li><span class="material-symbols-outlined">check_circle</span><div><div class="md-body-large">{{ITEM}}</div><div class="supporting md-body-medium">{{ITEM_SUPPORT}}</div></div></li>
-        <li><span class="material-symbols-outlined">check_circle</span><div><div class="md-body-large">{{ITEM}}</div><div class="supporting md-body-medium">{{ITEM_SUPPORT}}</div></div></li>
+        <li><span class="md-icon">check_circle</span><div><div class="md-body-large">{{ITEM}}</div><div class="supporting md-body-medium">{{ITEM_SUPPORT}}</div></div></li>
+        <li><span class="md-icon">check_circle</span><div><div class="md-body-large">{{ITEM}}</div><div class="supporting md-body-medium">{{ITEM_SUPPORT}}</div></div></li>
       </ul>
       <h3 class="md-title-large">表</h3>
       <div class="md-table-wrap">
@@ -102,14 +101,14 @@ flowchart LR
           <tbody><tr><td>{{A}}</td><td>{{B}}</td><td>{{C}}</td></tr></tbody>
         </table>
       </div>
-      <div class="callout tip"><span class="material-symbols-outlined">lightbulb</span><div class="md-body-medium">{{TIP}}</div></div>
-      <div class="callout warning"><span class="material-symbols-outlined">warning</span><div class="md-body-medium">{{WARNING}}</div></div>
+      <div class="callout tip"><span class="md-icon">lightbulb</span><div class="md-body-medium">{{TIP}}</div></div>
+      <div class="callout warning"><span class="md-icon">warning</span><div class="md-body-medium">{{WARNING}}</div></div>
     </section>
 
     <section class="md-section" id="open-questions">
       <h2 class="md-headline-small">未解決の問い</h2>
       <ul class="md-list">
-        <li><span class="material-symbols-outlined">help</span><div class="md-body-large">{{QUESTION}}</div></li>
+        <li><span class="md-icon">help</span><div class="md-body-large">{{QUESTION}}</div></li>
       </ul>
     </section>
   </main>
@@ -119,6 +118,7 @@ flowchart LR
 <div class="md-snackbar md-body-medium" id="snackbar" role="status"></div>
 
 <script type="module">
+/*@include icons.js*/
 /*@include core.js*/
 /*@include doc.js*/
 </script>

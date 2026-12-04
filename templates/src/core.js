@@ -2,6 +2,25 @@
 import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
 
 const root = document.documentElement;
+
+/* ---- Icons: inline SVG from MD_ICONS (no icon font needed). Write <span class="md-icon">name</span>. ---- */
+function icon(name) {
+  const d = MD_ICONS[name];
+  return d ? `<svg viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="${d}"/></svg>` : "";
+}
+function hydrateIcons(scope = document) {
+  const els = scope.nodeType === 1 && scope.matches?.(".md-icon") ? [scope] : [...(scope.querySelectorAll?.(".md-icon") ?? [])];
+  for (const el of els) {
+    const name = el.textContent.trim();
+    if (!name || el.querySelector("svg")) continue;
+    if (!MD_ICONS[name]) { console.warn(`md-icon: unknown icon "${name}"`); continue; }
+    el.dataset.icon = name; el.innerHTML = icon(name);
+    if (!el.hasAttribute("aria-label")) el.setAttribute("aria-hidden", "true");
+  }
+}
+hydrateIcons();
+new MutationObserver((ms) => { for (const m of ms) { hydrateIcons(m.target); m.addedNodes.forEach((n) => n.nodeType === 1 && hydrateIcons(n)); } })
+  .observe(document.documentElement, { childList: true, subtree: true });
 root.dataset.theme = localStorage.getItem("md3-theme")
   || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
 
@@ -44,11 +63,11 @@ function diagramHTML(src, caption = "") {
   return `<figure class="diagram">
   <div class="diagram-toolbar">
     <span class="caption md-title-small">${esc(caption)}</span>
-    <button class="md-icon-button md-state" data-action="zoom-out" aria-label="縮小" title="縮小 (-)"><span class="material-symbols-outlined">zoom_out</span></button>
+    <button class="md-icon-button md-state" data-action="zoom-out" aria-label="縮小" title="縮小 (-)"><span class="md-icon">zoom_out</span></button>
     <span class="zoom-level md-label-medium">100%</span>
-    <button class="md-icon-button md-state" data-action="zoom-in" aria-label="拡大" title="拡大 (+)"><span class="material-symbols-outlined">zoom_in</span></button>
-    <button class="md-icon-button md-state" data-action="fit" aria-label="全体表示" title="全体表示 (0)"><span class="material-symbols-outlined">fit_screen</span></button>
-    <button class="md-icon-button md-state" data-action="fullscreen" aria-label="全画面" title="全画面"><span class="material-symbols-outlined">fullscreen</span></button>
+    <button class="md-icon-button md-state" data-action="zoom-in" aria-label="拡大" title="拡大 (+)"><span class="md-icon">zoom_in</span></button>
+    <button class="md-icon-button md-state" data-action="fit" aria-label="全体表示" title="全体表示 (0)"><span class="md-icon">fit_screen</span></button>
+    <button class="md-icon-button md-state" data-action="fullscreen" aria-label="全画面" title="全画面"><span class="md-icon">fullscreen</span></button>
   </div>
   <div class="diagram-viewport" tabindex="0" aria-label="図: ドラッグで移動、ホイール/ピンチで拡大縮小、ダブルクリックで全体表示">
     <div class="diagram-stage"><pre class="mermaid">${esc(src)}</pre></div>
