@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<!--
+  Material Design 3 stepper template (wizard / lesson / guided review / tour).
+  The page is rendered from the JSON in <script id="page-data">. Replace that JSON only.
+  Schema: see the "Stepper data" section of the skill that uses this file.
+  Answers are POSTed to data.submit.endpoint when served by serve.mjs; otherwise downloaded as JSON.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&family=Roboto+Mono&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0" rel="stylesheet">
+<style>
+/* ===== MD3 color tokens (baseline scheme) ===== */
+:root, [data-theme="light"] {
+  --md-sys-color-primary: #6750A4;
+  --md-sys-color-on-primary: #FFFFFF;
+  --md-sys-color-primary-container: #EADDFF;
+  --md-sys-color-on-primary-container: #21005D;
+  --md-sys-color-secondary: #625B71;
+  --md-sys-color-on-secondary: #FFFFFF;
+  --md-sys-color-secondary-container: #E8DEF8;
+  --md-sys-color-on-secondary-container: #1D192B;
+  --md-sys-color-tertiary: #7D5260;
+  --md-sys-color-on-tertiary: #FFFFFF;
+  --md-sys-color-tertiary-container: #FFD8E4;
+  --md-sys-color-on-tertiary-container: #31111D;
+  --md-sys-color-error: #B3261E;
+  --md-sys-color-on-error: #FFFFFF;
+  --md-sys-color-error-container: #F9DEDC;
+  --md-sys-color-on-error-container: #410E0B;
+  --md-sys-color-surface: #FEF7FF;
+  --md-sys-color-on-surface: #1D1B20;
+  --md-sys-color-surface-variant: #E7E0EC;
+  --md-sys-color-on-surface-variant: #49454F;
+  --md-sys-color-surface-container-lowest: #FFFFFF;
+  --md-sys-color-surface-container-low: #F7F2FA;
+  --md-sys-color-surface-container: #F3EDF7;
+  --md-sys-color-surface-container-high: #ECE6F0;
+  --md-sys-color-surface-container-highest: #E6E0E9;
+  --md-sys-color-inverse-surface: #322F35;
+  --md-sys-color-inverse-on-surface: #F5EFF7;
+  --md-sys-color-outline: #79747E;
+  --md-sys-color-outline-variant: #CAC4D0;
+  --md-sys-color-shadow: #000000;
+  --md-sys-color-scrim: #000000;
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --md-sys-color-primary: #D0BCFF;
+  --md-sys-color-on-primary: #381E72;
+  --md-sys-color-primary-container: #4F378B;
+  --md-sys-color-on-primary-container: #EADDFF;
+  --md-sys-color-secondary: #CCC2DC;
+  --md-sys-color-on-secondary: #332D41;
+  --md-sys-color-secondary-container: #4A4458;
+  --md-sys-color-on-secondary-container: #E8DEF8;
+  --md-sys-color-tertiary: #EFB8C8;
+  --md-sys-color-on-tertiary: #492532;
+  --md-sys-color-tertiary-container: #633B48;
+  --md-sys-color-on-tertiary-container: #FFD8E4;
+  --md-sys-color-error: #F2B8B5;
+  --md-sys-color-on-error: #601410;
+  --md-sys-color-error-container: #8C1D18;
+  --md-sys-color-on-error-container: #F9DEDC;
+  --md-sys-color-surface: #141218;
+  --md-sys-color-on-surface: #E6E0E9;
+  --md-sys-color-surface-variant: #49454F;
+  --md-sys-color-on-surface-variant: #CAC4D0;
+  --md-sys-color-surface-container-lowest: #0F0D13;
+  --md-sys-color-surface-container-low: #1D1B20;
+  --md-sys-color-surface-container: #211F26;
+  --md-sys-color-surface-container-high: #2B2930;
+  --md-sys-color-surface-container-highest: #36343B;
+  --md-sys-color-inverse-surface: #E6E0E9;
+  --md-sys-color-inverse-on-surface: #322F35;
+  --md-sys-color-outline: #938F99;
+  --md-sys-color-outline-variant: #49454F;
+  color-scheme: dark;
+}
+/* ===== MD3 shape / elevation / motion / state ===== */
+:root {
+  --md-sys-shape-corner-extra-small: 4px;
+  --md-sys-shape-corner-small: 8px;
+  --md-sys-shape-corner-medium: 12px;
+  --md-sys-shape-corner-large: 16px;
+  --md-sys-shape-corner-extra-large: 28px;
+  --md-sys-shape-corner-full: 9999px;
+  --md-sys-elevation-1: 0 1px 2px 0 rgb(0 0 0 / .30), 0 1px 3px 1px rgb(0 0 0 / .15);
+  --md-sys-elevation-2: 0 1px 2px 0 rgb(0 0 0 / .30), 0 2px 6px 2px rgb(0 0 0 / .15);
+  --md-sys-elevation-3: 0 4px 8px 3px rgb(0 0 0 / .15), 0 1px 3px 0 rgb(0 0 0 / .30);
+  --md-sys-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --md-sys-motion-duration-short4: 200ms;
+  --md-sys-motion-duration-medium2: 300ms;
+  --md-sys-state-hover: .08;
+  --md-sys-state-focus: .10;
+  --md-sys-state-pressed: .10;
+  --md-ref-typeface-brand: "Roboto", "Noto Sans JP", system-ui, sans-serif;
+  --md-ref-typeface-plain: "Roboto", "Noto Sans JP", system-ui, sans-serif;
+  --md-ref-typeface-mono: "Roboto Mono", ui-monospace, monospace;
+}
+/* ===== MD3 type scale ===== */
+.md-display-small   { font: 400 36px/44px var(--md-ref-typeface-brand); letter-spacing: 0; }
+.md-headline-large  { font: 400 32px/40px var(--md-ref-typeface-brand); letter-spacing: 0; }
+.md-headline-medium { font: 400 28px/36px var(--md-ref-typeface-brand); letter-spacing: 0; }
+.md-headline-small  { font: 400 24px/32px var(--md-ref-typeface-brand); letter-spacing: 0; }
+.md-title-large     { font: 400 22px/28px var(--md-ref-typeface-brand); letter-spacing: 0; }
+.md-title-medium    { font: 500 16px/24px var(--md-ref-typeface-plain); letter-spacing: .15px; }
+.md-title-small     { font: 500 14px/20px var(--md-ref-typeface-plain); letter-spacing: .1px; }
+.md-body-large      { font: 400 16px/24px var(--md-ref-typeface-plain); letter-spacing: .5px; }
+.md-body-medium     { font: 400 14px/20px var(--md-ref-typeface-plain); letter-spacing: .25px; }
+.md-body-small      { font: 400 12px/16px var(--md-ref-typeface-plain); letter-spacing: .4px; }
+.md-label-large     { font: 500 14px/20px var(--md-ref-typeface-plain); letter-spacing: .1px; }
+.md-label-medium    { font: 500 12px/16px var(--md-ref-typeface-plain); letter-spacing: .5px; }
+.md-label-small     { font: 500 11px/16px var(--md-ref-typeface-plain); letter-spacing: .5px; }
+
+/* ===== Base ===== */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+body {
+  margin: 0; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface);
+  font: 400 16px/24px var(--md-ref-typeface-plain); letter-spacing: .5px;
+  transition: background-color var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-standard);
+}
+a { color: var(--md-sys-color-primary); }
+code, pre { font-family: var(--md-ref-typeface-mono); }
+:not(pre) > code { background: var(--md-sys-color-surface-container-high); padding: 2px 6px; border-radius: var(--md-sys-shape-corner-extra-small); font-size: .9em; }
+pre { background: var(--md-sys-color-surface-container-highest); padding: 16px; border-radius: var(--md-sys-shape-corner-medium); overflow:auto; font-size: 14px; line-height: 20px; }
+.material-symbols-outlined { display: inline-block; width: 1em; overflow: hidden; white-space: nowrap; font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; font-size: 24px; line-height: 1; user-select: none; }
+
+/* State layer helper */
+.md-state { position: relative; overflow: hidden; }
+.md-state::before { content:""; position:absolute; inset:0; background: currentColor; opacity:0; pointer-events:none;
+  transition: opacity var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard); }
+.md-state:hover::before { opacity: var(--md-sys-state-hover); }
+.md-state:focus-visible::before { opacity: var(--md-sys-state-focus); }
+.md-state:active::before { opacity: var(--md-sys-state-pressed); }
+:focus-visible { outline: 3px solid var(--md-sys-color-secondary); outline-offset: 2px; }
+
+/* ===== Top app bar (small) ===== */
+.md-top-app-bar { position: sticky; top: 0; z-index: 10; height: 64px; display: flex; align-items: center; gap: 4px; padding: 0 4px 0 16px;
+  background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface);
+  transition: background-color var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-standard); }
+.md-top-app-bar.scrolled { background: var(--md-sys-color-surface-container); }
+.md-top-app-bar .title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-left: 8px; }
+
+/* ===== Icon button ===== */
+.md-icon-button { width: 40px; height: 40px; border: 0; border-radius: var(--md-sys-shape-corner-full); background: transparent;
+  color: var(--md-sys-color-on-surface-variant); display: inline-grid; place-items: center; cursor: pointer; padding: 0; }
+.md-icon-button.filled-tonal { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+
+/* ===== Buttons ===== */
+.md-button { height: 40px; padding: 0 24px; border-radius: var(--md-sys-shape-corner-full); border: 0; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 8px; font: 500 14px/20px var(--md-ref-typeface-plain); letter-spacing: .1px; text-decoration:none; }
+.md-button .material-symbols-outlined { font-size: 18px; margin-left: -8px; }
+.md-button.filled   { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+.md-button.tonal    { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+.md-button.outlined { background: transparent; color: var(--md-sys-color-primary); border: 1px solid var(--md-sys-color-outline); }
+.md-button.text     { background: transparent; color: var(--md-sys-color-primary); padding: 0 12px; }
+
+/* ===== Layout: navigation rail + content ===== */
+.layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px; max-width: 1280px; margin: 0 auto; padding: 0 24px 64px; }
+.md-nav { position: sticky; top: 72px; align-self: start; display: flex; flex-direction: column; gap: 0; padding: 12px 0; }
+.md-nav .headline { padding: 18px 16px 8px 16px; color: var(--md-sys-color-on-surface-variant); }
+.md-nav a { height: 56px; display: flex; align-items: center; padding: 0 16px; border-radius: var(--md-sys-shape-corner-full);
+  color: var(--md-sys-color-on-surface-variant); text-decoration: none; }
+.md-nav a.active { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); font-weight: 700; }
+@media (max-width: 904px) { .layout { grid-template-columns: 1fr; padding: 0 16px 48px; } .md-nav { display: none; } }
+
+/* ===== Cards ===== */
+.md-card { border-radius: var(--md-sys-shape-corner-medium); padding: 16px; }
+.md-card.elevated { background: var(--md-sys-color-surface-container-low); box-shadow: var(--md-sys-elevation-1); }
+.md-card.filled   { background: var(--md-sys-color-surface-container-highest); }
+.md-card.outlined { background: var(--md-sys-color-surface); border: 1px solid var(--md-sys-color-outline-variant); }
+
+.hero { margin: 24px 0 32px; padding: 32px; border-radius: var(--md-sys-shape-corner-extra-large);
+  background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+.hero p { margin: 8px 0 0; }
+.md-section { margin: 40px 0; }
+.md-section > h2 { margin: 0 0 16px; }
+.grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+
+/* ===== Chips ===== */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.md-chip { height: 32px; padding: 0 16px; display: inline-flex; align-items: center; gap: 8px; border-radius: var(--md-sys-shape-corner-small);
+  border: 1px solid var(--md-sys-color-outline); color: var(--md-sys-color-on-surface-variant); font: 500 14px/20px var(--md-ref-typeface-plain); letter-spacing:.1px; background: transparent; }
+.md-chip.assist .material-symbols-outlined { font-size: 18px; color: var(--md-sys-color-primary); margin-left: -8px; }
+
+/* ===== List ===== */
+.md-list { list-style: none; margin: 0; padding: 8px 0; border-radius: var(--md-sys-shape-corner-medium); background: var(--md-sys-color-surface-container-low); }
+.md-list li { display: flex; align-items: center; gap: 16px; min-height: 56px; padding: 8px 24px 8px 16px; }
+.md-list li .material-symbols-outlined { color: var(--md-sys-color-on-surface-variant); }
+.md-list li + li { border-top: 1px solid var(--md-sys-color-outline-variant); }
+.md-list .supporting { color: var(--md-sys-color-on-surface-variant); }
+
+/* ===== Data table ===== */
+.md-table-wrap { overflow: auto; border-radius: var(--md-sys-shape-corner-medium); border: 1px solid var(--md-sys-color-outline-variant); }
+table.md-table { border-collapse: collapse; width: 100%; font: 400 14px/20px var(--md-ref-typeface-plain); letter-spacing: .25px; }
+.md-table th { text-align: left; font-weight: 500; height: 56px; padding: 0 16px; background: var(--md-sys-color-surface-container); color: var(--md-sys-color-on-surface-variant); }
+.md-table td { height: 52px; padding: 0 16px; border-top: 1px solid var(--md-sys-color-outline-variant); }
+
+/* ===== Callouts (tonal surfaces) ===== */
+.callout { display: flex; gap: 12px; padding: 16px; border-radius: var(--md-sys-shape-corner-medium); margin: 16px 0; }
+.callout.info    { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+.callout.tip     { background: var(--md-sys-color-tertiary-container);  color: var(--md-sys-color-on-tertiary-container); }
+.callout.warning { background: var(--md-sys-color-error-container);     color: var(--md-sys-color-on-error-container); }
+
+/* ===== Divider ===== */
+.md-divider { border: 0; border-top: 1px solid var(--md-sys-color-outline-variant); margin: 24px 0; }
+
+/* ===== Mermaid zoomable viewer ===== */
+.diagram { margin: 16px 0; border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface-container-low); overflow: hidden; box-shadow: var(--md-sys-elevation-1); }
+.diagram-toolbar { display: flex; align-items: center; gap: 4px; padding: 8px 8px 8px 16px; background: var(--md-sys-color-surface-container); }
+.diagram-toolbar .caption { flex: 1; color: var(--md-sys-color-on-surface-variant); }
+.diagram-toolbar .zoom-level { min-width: 48px; text-align: center; color: var(--md-sys-color-on-surface-variant); }
+.diagram-viewport { position: relative; height: 480px; overflow: hidden; cursor: grab; touch-action: none; background:
+  radial-gradient(circle, var(--md-sys-color-outline-variant) 1px, transparent 1px) 0 0 / 20px 20px; }
+.diagram-viewport.dragging { cursor: grabbing; }
+.diagram-stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.diagram-stage pre.mermaid { background: transparent; margin: 0; padding: 0; }
+pre.mermaid svg .note { fill: var(--md-sys-color-tertiary-container) !important; stroke: var(--md-sys-color-tertiary) !important; }
+pre.mermaid svg .noteText, pre.mermaid svg .noteText > tspan { fill: var(--md-sys-color-on-tertiary-container) !important; }
+.diagram:fullscreen { border-radius: 0; display: flex; flex-direction: column; }
+.diagram:fullscreen .diagram-viewport { flex: 1; height: auto; }
+
+/* ===== Snackbar ===== */
+.md-snackbar { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 120px); min-height: 48px; padding: 14px 16px;
+  border-radius: var(--md-sys-shape-corner-extra-small); background: var(--md-sys-color-inverse-surface); color: var(--md-sys-color-inverse-on-surface);
+  box-shadow: var(--md-sys-elevation-3); transition: transform var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-standard); z-index: 20; }
+.md-snackbar.show { transform: translate(-50%, 0); }
+
+footer { color: var(--md-sys-color-on-surface-variant); text-align: center; padding: 24px; }
+@media print { .md-top-app-bar, .md-nav, .diagram-toolbar button { display: none !important; } .layout { display: block; } .diagram-viewport { height: auto; overflow: visible; } .diagram-stage { position: static; transform: none !important; } }
+
+/* ===== Linear progress indicator ===== */
+.md-linear-progress { height: 4px; border-radius: var(--md-sys-shape-corner-full); background: var(--md-sys-color-secondary-container); overflow: hidden; }
+.md-linear-progress > span { display: block; height: 100%; background: var(--md-sys-color-primary); border-radius: inherit;
+  transition: width var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-standard); }
+
+/* ===== Stepper (wizard / lesson / review / tour) ===== */
+.stepper-shell { max-width: 960px; margin: 0 auto; padding: 0 24px 120px; }
+.stepper-head { position: sticky; top: 64px; z-index: 5; background: var(--md-sys-color-surface); padding: 8px 0 12px; }
+.stepper-pills { display: flex; gap: 8px; overflow-x: auto; padding: 12px 0 4px; scrollbar-width: thin; }
+.step-pill { flex: none; height: 32px; padding: 0 12px 0 4px; border-radius: var(--md-sys-shape-corner-small); border: 1px solid var(--md-sys-color-outline-variant);
+  background: transparent; color: var(--md-sys-color-on-surface-variant); display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font: 500 14px/20px var(--md-ref-typeface-plain); }
+.step-pill .num { width: 24px; height: 24px; border-radius: var(--md-sys-shape-corner-full); display: grid; place-items: center;
+  background: var(--md-sys-color-surface-container-highest); color: var(--md-sys-color-on-surface-variant); font: 500 12px/16px var(--md-ref-typeface-plain); }
+.step-pill.done .num { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+.step-pill.current { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); border-color: transparent; }
+.step-pill.current .num { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+.step-pill:disabled { opacity: .38; cursor: default; }
+.step { display: none; animation: step-in var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-standard); }
+.step.active { display: block; }
+@keyframes step-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.step-eyebrow { color: var(--md-sys-color-primary); margin-top: 24px; }
+.step h2 { margin: 4px 0 16px; }
+.step-body { color: var(--md-sys-color-on-surface); }
+.step-body p { margin: 0 0 12px; }
+.code-block { margin: 16px 0; }
+.code-block .file { display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: var(--md-sys-color-surface-container-high);
+  border-radius: var(--md-sys-shape-corner-medium) var(--md-sys-shape-corner-medium) 0 0; color: var(--md-sys-color-on-surface-variant); }
+.code-block pre { margin: 0; border-radius: 0 0 var(--md-sys-shape-corner-medium) var(--md-sys-shape-corner-medium); }
+.code-block .add { background: color-mix(in srgb, #2e7d32 18%, transparent); display: block; }
+.code-block .del { background: color-mix(in srgb, var(--md-sys-color-error) 18%, transparent); display: block; }
+
+/* ===== Questions ===== */
+.question { margin: 24px 0; padding: 20px; border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface-container-low); }
+.question .prompt { margin: 0 0 4px; }
+.question .help { color: var(--md-sys-color-on-surface-variant); margin: 0 0 12px; }
+.options { display: grid; gap: 8px; margin-top: 12px; }
+.option { display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; border-radius: var(--md-sys-shape-corner-medium);
+  border: 1px solid var(--md-sys-color-outline-variant); background: var(--md-sys-color-surface); cursor: pointer; }
+.option:has(input:checked) { border-color: var(--md-sys-color-primary); background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+.option input { accent-color: var(--md-sys-color-primary); width: 20px; height: 20px; margin: 2px 0 0; flex: none; }
+.option .label { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.option .desc { color: var(--md-sys-color-on-surface-variant); }
+.option:has(input:checked) .desc { color: inherit; opacity: .85; }
+.option.correct { border-color: #2e7d32; }
+.option.wrong { border-color: var(--md-sys-color-error); }
+.badge { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border-radius: var(--md-sys-shape-corner-small);
+  background: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container); font: 500 12px/16px var(--md-ref-typeface-plain); letter-spacing: .5px; }
+.badge .material-symbols-outlined { font-size: 16px; }
+
+/* Outlined text field */
+.md-text-field { position: relative; margin-top: 16px; }
+.md-text-field textarea, .md-text-field input { width: 100%; min-height: 56px; padding: 16px; border-radius: var(--md-sys-shape-corner-extra-small);
+  border: 1px solid var(--md-sys-color-outline); background: transparent; color: var(--md-sys-color-on-surface); font: 400 16px/24px var(--md-ref-typeface-plain); letter-spacing: .5px; resize: vertical; }
+.md-text-field textarea:focus, .md-text-field input:focus { outline: none; border: 2px solid var(--md-sys-color-primary); padding: 15px; }
+.md-text-field label { position: absolute; left: 12px; top: -9px; padding: 0 4px; background: var(--md-sys-color-surface-container-low);
+  color: var(--md-sys-color-on-surface-variant); font: 400 12px/16px var(--md-ref-typeface-plain); }
+.md-text-field:focus-within label { color: var(--md-sys-color-primary); }
+.feedback { margin-top: 12px; }
+
+/* Bottom action bar */
+.step-actions { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; background: var(--md-sys-color-surface-container); box-shadow: var(--md-sys-elevation-2); }
+.step-actions .inner { max-width: 960px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; gap: 8px; }
+.step-actions .spacer { flex: 1; }
+.md-button:disabled { opacity: .38; cursor: default; }
+.summary-table td:first-child { white-space: nowrap; color: var(--md-sys-color-on-surface-variant); }
+</style>
+</head>
+<body>
+<header class="md-top-app-bar" id="appBar">
+  <span class="material-symbols-outlined" id="kindIcon" aria-hidden="true">checklist</span>
+  <h1 class="title md-title-large" id="appTitle" style="margin:0"></h1>
+  <button class="md-icon-button md-state" id="themeToggle" aria-label="テーマ切替" title="テーマ切替"><span class="material-symbols-outlined">dark_mode</span></button>
+</header>
+
+<div class="stepper-shell">
+  <div class="stepper-head">
+    <div class="md-linear-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"><span id="progressBar" style="width:0"></span></div>
+    <nav class="stepper-pills" id="pills" aria-label="ステップ"></nav>
+  </div>
+  <main id="steps"></main>
+</div>
+
+<div class="step-actions">
+  <div class="inner">
+    <button class="md-button text md-state" id="prevBtn"><span class="material-symbols-outlined">arrow_back</span>戻る</button>
+    <span class="spacer md-body-medium" id="stepCounter"></span>
+    <button class="md-button tonal md-state" id="checkBtn" hidden><span class="material-symbols-outlined">fact_check</span>答え合わせ</button>
+    <button class="md-button filled md-state" id="nextBtn">次へ<span class="material-symbols-outlined" style="margin:0 -8px 0 0">arrow_forward</span></button>
+  </div>
+</div>
+<div class="md-snackbar md-body-medium" id="snackbar" role="status"></div>
+
+<script type="application/json" id="page-data">
+{
+  "title": "サンプル: API レート制限の設計",
+  "kind": "wizard",
+  "intro": "<p>前提が決まった問いだけを1問ずつ出します。しっくりこない場合は「その他」とメモを使ってください。</p>",
+  "steps": [
+    {
+      "id": "algorithm",
+      "label": "制限方式",
+      "title": "レート制限の方式をどうしますか？",
+      "body": "<p>公開 API に回数制限を入れます。瞬間的なアクセス集中をどこまで許すかと、実装の単純さが論点です。</p>",
+      "tables": [
+        {
+          "caption": "比較",
+          "columns": [
+            "方式",
+            "集中への強さ",
+            "実装"
+          ],
+          "rows": [
+            [
+              "固定ウィンドウ",
+              "境界で2倍まで通る",
+              "単純"
+            ],
+            [
+              "トークンバケット",
+              "平均を保ちつつ小さな集中を許す",
+              "やや複雑"
+            ]
+          ]
+        }
+      ],
+      "diagrams": [
+        {
+          "caption": "リクエスト判定の流れ（トークンバケット）",
+          "mermaid": "sequenceDiagram\n  participant C as クライアント\n  participant G as ゲートウェイ\n  participant R as Redis\n  C->>G: リクエスト\n  G->>R: トークンを1つ取り出す\n  R-->>G: 残り数\n  alt 残りあり\n    G-->>C: 200\n  else 残りなし\n    G-->>C: 429 Retry-After\n  end"
+        }
+      ],
+      "questions": [
+        {
+          "id": "rate_algorithm",
+          "type": "single",
+          "required": true,
+          "prompt": "方式",
+          "options": [
+            {
+              "value": "token_bucket",
+              "label": "トークンバケット",
+              "description": "平均レートを守りつつ短い集中は許容",
+              "recommended": true
+            },
+            {
+              "value": "fixed_window",
+              "label": "固定ウィンドウ",
+              "description": "1分ごとにカウンタをリセット"
+            }
+          ],
+          "allowOther": true,
+          "notes": true
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "label": "理解の確認",
+      "title": "確認問題",
+      "body": "<p>レッスンやレビューでは <code>correct</code> を付けると答え合わせができます。</p>",
+      "questions": [
+        {
+          "id": "q_check",
+          "type": "single",
+          "required": true,
+          "prompt": "固定ウィンドウ（1分100回）で、最悪どれだけのリクエストが短時間に通り得る？",
+          "options": [
+            {
+              "value": "a",
+              "label": "境界をまたいだ約2秒で200回"
+            },
+            {
+              "value": "b",
+              "label": "どの瞬間でも100回まで"
+            }
+          ],
+          "correct": [
+            "a"
+          ],
+          "explanation": "<p>ウィンドウ末尾の100回と次のウィンドウ先頭の100回が連続し得ます。</p>"
+        },
+        {
+          "id": "q_free",
+          "type": "text",
+          "prompt": "自分の言葉で: なぜその方式を選ぶのか",
+          "required": false
+        }
+      ]
+    }
+  ],
+  "finish": {
+    "title": "回答を送信",
+    "body": "<p>送信するとエージェントに回答が渡ります。</p>"
+  },
+  "submit": {
+    "endpoint": "/submit"
+  }
+}
+</script>
+<script type="module">
+/* ===== MD3 core runtime: theme, Mermaid (themed by MD3 tokens), zoom/pan viewer, snackbar ===== */
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+
+const root = document.documentElement;
+root.dataset.theme = localStorage.getItem("md3-theme")
+  || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+
+const css = (n) => getComputedStyle(root).getPropertyValue(n).trim();
+function mermaidConfig() {
+  return {
+    startOnLoad: false, securityLevel: "strict", theme: "base",
+    fontFamily: "Roboto, 'Noto Sans JP', sans-serif",
+    flowchart: { htmlLabels: true, curve: "basis" },
+    themeVariables: {
+      darkMode: root.dataset.theme === "dark",
+      background: css("--md-sys-color-surface-container-low"),
+      primaryColor: css("--md-sys-color-primary-container"),
+      primaryTextColor: css("--md-sys-color-on-primary-container"),
+      primaryBorderColor: css("--md-sys-color-primary"),
+      secondaryColor: css("--md-sys-color-secondary-container"),
+      tertiaryColor: css("--md-sys-color-tertiary-container"),
+      lineColor: css("--md-sys-color-outline"),
+      textColor: css("--md-sys-color-on-surface"),
+      mainBkg: css("--md-sys-color-primary-container"),
+      nodeBorder: css("--md-sys-color-primary"),
+      clusterBkg: css("--md-sys-color-surface-container-high"),
+      clusterBorder: css("--md-sys-color-outline-variant"),
+      edgeLabelBackground: css("--md-sys-color-surface-container-highest"),
+      noteBkgColor: css("--md-sys-color-tertiary-container"),
+      noteTextColor: css("--md-sys-color-on-tertiary-container"),
+      actorBkg: css("--md-sys-color-primary-container"),
+      actorBorder: css("--md-sys-color-primary"),
+      actorTextColor: css("--md-sys-color-on-primary-container"),
+      signalColor: css("--md-sys-color-on-surface"),
+      signalTextColor: css("--md-sys-color-on-surface"),
+      fontSize: "14px",
+    },
+  };
+}
+
+/** Markup for one zoomable diagram (used by data-driven pages). */
+function diagramHTML(src, caption = "") {
+  const esc = (t) => String(t).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  return `<figure class="diagram">
+  <div class="diagram-toolbar">
+    <span class="caption md-title-small">${esc(caption)}</span>
+    <button class="md-icon-button md-state" data-action="zoom-out" aria-label="縮小" title="縮小 (-)"><span class="material-symbols-outlined">zoom_out</span></button>
+    <span class="zoom-level md-label-medium">100%</span>
+    <button class="md-icon-button md-state" data-action="zoom-in" aria-label="拡大" title="拡大 (+)"><span class="material-symbols-outlined">zoom_in</span></button>
+    <button class="md-icon-button md-state" data-action="fit" aria-label="全体表示" title="全体表示 (0)"><span class="material-symbols-outlined">fit_screen</span></button>
+    <button class="md-icon-button md-state" data-action="fullscreen" aria-label="全画面" title="全画面"><span class="material-symbols-outlined">fullscreen</span></button>
+  </div>
+  <div class="diagram-viewport" tabindex="0" aria-label="図: ドラッグで移動、ホイール/ピンチで拡大縮小、ダブルクリックで全体表示">
+    <div class="diagram-stage"><pre class="mermaid">${esc(src)}</pre></div>
+  </div>
+</figure>`;
+}
+
+class DiagramViewer {
+  constructor(fig) {
+    this.fig = fig; this.vp = fig.querySelector(".diagram-viewport"); this.stage = fig.querySelector(".diagram-stage");
+    this.label = fig.querySelector(".zoom-level"); this.s = 1; this.x = 0; this.y = 0; this.min = 0.1; this.max = 8;
+    this.pointers = new Map();
+    fig.querySelectorAll("[data-action]").forEach((b) => b.addEventListener("click", () => this.action(b.dataset.action)));
+    this.vp.addEventListener("wheel", (e) => {
+      e.preventDefault(); const r = this.vp.getBoundingClientRect();
+      this.zoomAt(this.s * Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top);
+    }, { passive: false });
+    this.vp.addEventListener("pointerdown", (e) => { this.vp.setPointerCapture(e.pointerId); this.pointers.set(e.pointerId, e); this.vp.classList.add("dragging"); });
+    this.vp.addEventListener("pointermove", (e) => {
+      if (!this.pointers.has(e.pointerId)) return;
+      const prev = this.pointers.get(e.pointerId);
+      if (this.pointers.size === 2) {
+        const other = [...this.pointers.values()].find((p) => p.pointerId !== e.pointerId);
+        const d0 = Math.hypot(prev.clientX - other.clientX, prev.clientY - other.clientY);
+        const d1 = Math.hypot(e.clientX - other.clientX, e.clientY - other.clientY);
+        const r = this.vp.getBoundingClientRect();
+        if (d0 > 0) this.zoomAt(this.s * d1 / d0, (e.clientX + other.clientX) / 2 - r.left, (e.clientY + other.clientY) / 2 - r.top);
+      } else { this.x += e.clientX - prev.clientX; this.y += e.clientY - prev.clientY; this.apply(); }
+      this.pointers.set(e.pointerId, e);
+    });
+    const end = (e) => { this.pointers.delete(e.pointerId); if (!this.pointers.size) this.vp.classList.remove("dragging"); };
+    this.vp.addEventListener("pointerup", end); this.vp.addEventListener("pointercancel", end);
+    this.vp.addEventListener("dblclick", () => this.fit());
+    this.vp.addEventListener("keydown", (e) => {
+      const map = { "+": "zoom-in", "=": "zoom-in", "-": "zoom-out", "0": "fit" };
+      if (map[e.key]) { e.preventDefault(); this.action(map[e.key]); }
+      const st = 40, arrows = { ArrowLeft: [st, 0], ArrowRight: [-st, 0], ArrowUp: [0, st], ArrowDown: [0, -st] };
+      if (arrows[e.key]) { e.preventDefault(); this.x += arrows[e.key][0]; this.y += arrows[e.key][1]; this.apply(); }
+    });
+    fig.addEventListener("fullscreenchange", () => setTimeout(() => this.fit(), 50));
+  }
+  action(a) {
+    const w = this.vp.clientWidth / 2, h = this.vp.clientHeight / 2;
+    if (a === "zoom-in") this.zoomAt(this.s * 1.25, w, h);
+    if (a === "zoom-out") this.zoomAt(this.s / 1.25, w, h);
+    if (a === "fit") this.fit();
+    if (a === "fullscreen") document.fullscreenElement ? document.exitFullscreen() : this.fig.requestFullscreen?.();
+  }
+  zoomAt(ns, cx, cy) {
+    ns = Math.min(this.max, Math.max(this.min, ns));
+    this.x = cx - (cx - this.x) * (ns / this.s); this.y = cy - (cy - this.y) * (ns / this.s); this.s = ns; this.apply();
+  }
+  fit() {
+    const svg = this.stage.querySelector("svg"); if (!svg || !this.vp.clientWidth) return;
+    const r = svg.getBoundingClientRect(), bw = r.width / this.s, bh = r.height / this.s;
+    if (!bw || !bh) return;
+    const pad = 32, vw = this.vp.clientWidth, vh = this.vp.clientHeight;
+    this.s = Math.min(this.max, Math.max(this.min, Math.min((vw - pad) / bw, (vh - pad) / bh, 2)));
+    this.x = (vw - bw * this.s) / 2; this.y = (vh - bh * this.s) / 2; this.apply();
+  }
+  apply() { this.stage.style.transform = `translate(${this.x}px, ${this.y}px) scale(${this.s})`; this.label.textContent = Math.round(this.s * 100) + "%"; }
+}
+
+const viewers = new WeakMap();
+/** Render every not-yet-rendered Mermaid block inside `scope` (must be visible) and attach viewers. */
+async function renderDiagrams(scope = document) {
+  const pending = [...scope.querySelectorAll("pre.mermaid")].filter((el) => {
+    if (el.dataset.src === undefined) el.dataset.src = el.textContent;
+    return !el.querySelector("svg") && el.offsetParent !== null;
+  });
+  if (pending.length) {
+    mermaid.initialize(mermaidConfig());
+    for (const el of pending) { el.removeAttribute("data-processed"); el.textContent = el.dataset.src; }
+    try { await mermaid.run({ nodes: pending }); } catch (e) { console.error(e); }
+    // Pin each SVG to its intrinsic (viewBox) size so zoom/fit math is exact.
+    for (const el of pending) {
+      const svg = el.querySelector("svg"); const vb = svg?.viewBox?.baseVal; if (!vb?.width) continue;
+      svg.removeAttribute("width"); svg.removeAttribute("height");
+      Object.assign(svg.style, { width: `${vb.width}px`, height: `${vb.height}px`, maxWidth: "none" });
+    }
+  }
+  scope.querySelectorAll(".diagram").forEach((fig) => {
+    if (!viewers.has(fig)) viewers.set(fig, new DiagramViewer(fig));
+    if (fig.offsetParent !== null) viewers.get(fig).fit();
+  });
+}
+/** Drop rendered SVGs (e.g. after theme change) and re-render the visible ones. */
+async function rerenderDiagrams() {
+  document.querySelectorAll("pre.mermaid").forEach((el) => { if (el.dataset.src !== undefined) el.textContent = el.dataset.src; });
+  await renderDiagrams();
+}
+
+function snackbar(msg) {
+  const s = document.getElementById("snackbar"); if (!s) return;
+  s.textContent = msg; s.classList.add("show");
+  clearTimeout(snackbar.t); snackbar.t = setTimeout(() => s.classList.remove("show"), 2400);
+}
+
+const themeToggle = document.getElementById("themeToggle");
+const syncThemeIcon = () => { if (themeToggle) themeToggle.firstElementChild.textContent = root.dataset.theme === "dark" ? "light_mode" : "dark_mode"; };
+syncThemeIcon();
+themeToggle?.addEventListener("click", async () => {
+  root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+  localStorage.setItem("md3-theme", root.dataset.theme); syncThemeIcon();
+  await rerenderDiagrams();
+  snackbar(root.dataset.theme === "dark" ? "ダークテーマ" : "ライトテーマ");
+});
+
+const appBar = document.getElementById("appBar");
+addEventListener("scroll", () => appBar?.classList.toggle("scrolled", scrollY > 0), { passive: true });
+/* ===== Stepper page: renders page-data JSON into one-step-at-a-time UI and collects answers ===== */
+const data = JSON.parse(document.getElementById("page-data").textContent);
+const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const KIND = {
+  wizard: { icon: "checklist", eyebrow: "問い" },
+  lesson: { icon: "school", eyebrow: "ステップ" },
+  review: { icon: "rate_review", eyebrow: "レビューステップ" },
+  tour: { icon: "explore", eyebrow: "立ち寄り" },
+}[data.kind] ?? { icon: "checklist", eyebrow: "ステップ" };
+document.title = data.title;
+document.getElementById("appTitle").textContent = data.title;
+document.getElementById("kindIcon").textContent = KIND.icon;
+
+const steps = [...(data.intro ? [{ id: "_intro", label: "はじめに", title: data.title, body: data.intro }] : []),
+  ...data.steps, { id: "_finish", label: "送信", title: data.finish?.title ?? "回答を送信", body: data.finish?.body ?? "", finish: true }];
+const answers = {};          // qid -> { value: string[] | string, other, note }
+const checked = new Set();   // qids already graded
+let current = 0, maxReached = 0;
+
+function renderTable(t) {
+  return `<h3 class="md-title-medium">${esc(t.caption ?? "")}</h3><div class="md-table-wrap"><table class="md-table">
+  <thead><tr>${t.columns.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead>
+  <tbody>${t.rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+function renderCode(c) {
+  const lines = String(c.text).split("\n").map((l) => {
+    const cls = c.diff ? (l.startsWith("+") ? "add" : l.startsWith("-") ? "del" : "") : "";
+    return cls ? `<span class="${cls}">${esc(l)}</span>` : esc(l) + "\n";
+  }).join("");
+  return `<div class="code-block"><div class="file md-label-large"><span class="material-symbols-outlined">code</span>${esc(c.file ?? "")}</div><pre><code>${lines}</code></pre></div>`;
+}
+function renderQuestion(q) {
+  const opts = (q.options ?? []).map((o) => `
+    <label class="option md-state" data-value="${esc(o.value)}">
+      <input type="${q.type === "multi" ? "checkbox" : "radio"}" name="${esc(q.id)}" value="${esc(o.value)}">
+      <div><div class="label md-body-large">${esc(o.label)}${o.recommended ? ' <span class="badge"><span class="material-symbols-outlined">thumb_up</span>推奨</span>' : ""}</div>
+      ${o.description ? `<div class="desc md-body-medium">${esc(o.description)}</div>` : ""}</div>
+    </label>`).join("");
+  const other = q.allowOther ? `
+    <label class="option md-state" data-value="__other">
+      <input type="${q.type === "multi" ? "checkbox" : "radio"}" name="${esc(q.id)}" value="__other">
+      <div><div class="label md-body-large">その他</div><div class="desc md-body-medium">どれもしっくりこない場合</div></div>
+    </label>
+    <div class="md-text-field" data-other-for="${esc(q.id)}" hidden><textarea rows="2" data-other="${esc(q.id)}"></textarea><label>その他の内容</label></div>` : "";
+  const text = q.type === "text" ? `<div class="md-text-field"><textarea rows="4" data-text="${esc(q.id)}"></textarea><label>回答</label></div>` : "";
+  const note = q.notes ? `<div class="md-text-field"><textarea rows="2" data-note="${esc(q.id)}"></textarea><label>補足メモ（任意）</label></div>` : "";
+  return `<div class="question" data-qid="${esc(q.id)}">
+    <p class="prompt md-title-medium">${esc(q.prompt)}${q.required ? "" : ' <span class="md-label-medium" style="color:var(--md-sys-color-on-surface-variant)">任意</span>'}</p>
+    ${q.help ? `<div class="help md-body-medium">${q.help}</div>` : ""}
+    ${q.options ? `<div class="options" role="${q.type === "multi" ? "group" : "radiogroup"}">${opts}${other}</div>` : ""}
+    ${text}${note}<div class="feedback"></div></div>`;
+}
+function renderStep(s, i) {
+  const n = steps.filter((x) => !x.id.startsWith("_")).indexOf(s) + 1;
+  return `<section class="step" data-index="${i}" aria-labelledby="h-${i}">
+    ${s.id.startsWith("_") ? "" : `<div class="step-eyebrow md-label-large">${KIND.eyebrow} ${n}</div>`}
+    <h2 id="h-${i}" class="md-headline-small">${esc(s.title)}</h2>
+    <div class="step-body md-body-large">${s.body ?? ""}</div>
+    ${(s.tables ?? []).map(renderTable).join("")}
+    ${(s.diagrams ?? []).map((d) => diagramHTML(d.mermaid, d.caption)).join("")}
+    ${(s.code ?? []).map(renderCode).join("")}
+    ${(s.questions ?? []).map(renderQuestion).join("")}
+    ${s.finish ? '<div id="summary"></div>' : ""}
+  </section>`;
+}
+document.getElementById("steps").innerHTML = steps.map(renderStep).join("");
+document.getElementById("pills").innerHTML = steps.map((s, i) =>
+  `<button class="step-pill md-state" data-go="${i}"><span class="num">${i + 1}</span>${esc(s.label ?? s.title)}</button>`).join("");
+
+const allQuestions = steps.flatMap((s) => s.questions ?? []);
+const qById = Object.fromEntries(allQuestions.map((q) => [q.id, q]));
+
+function readQuestion(qid) {
+  const box = document.querySelector(`.question[data-qid="${CSS.escape(qid)}"]`);
+  const q = qById[qid], a = {};
+  if (q.options) a.value = [...box.querySelectorAll(`input[name="${CSS.escape(qid)}"]:checked`)].map((i) => i.value);
+  if (q.type === "text") a.value = box.querySelector(`[data-text]`).value.trim();
+  const other = box.querySelector(`[data-other]`); if (other && a.value?.includes("__other")) a.other = other.value.trim();
+  const note = box.querySelector(`[data-note]`); if (note?.value.trim()) a.note = note.value.trim();
+  box.querySelector(`[data-other-for]`)?.toggleAttribute("hidden", !a.value?.includes("__other"));
+  answers[qid] = a; return a;
+}
+const isAnswered = (q) => { const a = answers[q.id] ?? readQuestion(q.id);
+  if (q.type === "text") return !!a.value; if (!a.value?.length) return false; return !a.value.includes("__other") || !!a.other; };
+const stepComplete = (s) => (s.questions ?? []).filter((q) => q.required).every(isAnswered)
+  && (s.questions ?? []).filter((q) => q.correct).every((q) => checked.has(q.id));
+
+function grade(q) {
+  const a = answers[q.id] ?? readQuestion(q.id); const box = document.querySelector(`.question[data-qid="${CSS.escape(q.id)}"]`);
+  const ok = a.value?.length === q.correct.length && q.correct.every((v) => a.value.includes(v));
+  box.querySelectorAll(".option").forEach((o) => { o.classList.toggle("correct", q.correct.includes(o.dataset.value));
+    o.classList.toggle("wrong", a.value?.includes(o.dataset.value) && !q.correct.includes(o.dataset.value)); });
+  box.querySelector(".feedback").innerHTML = `<div class="callout ${ok ? "tip" : "warning"}"><span class="material-symbols-outlined">${ok ? "check_circle" : "cancel"}</span>
+    <div class="md-body-medium"><strong>${ok ? "正解" : "不正解"}</strong>${q.explanation ?? ""}</div></div>`;
+  a.correct = ok; checked.add(q.id);
+}
+
+function summaryHTML() {
+  const rows = allQuestions.map((q) => {
+    const a = answers[q.id] ?? readQuestion(q.id);
+    const label = Array.isArray(a.value) ? a.value.map((v) => v === "__other" ? `その他: ${a.other ?? ""}` : (q.options.find((o) => o.value === v)?.label ?? v)).join(" / ") : (a.value || "（未回答）");
+    return `<tr><td>${esc(q.prompt)}</td><td>${esc(label)}${a.note ? `<br><span class="md-body-small">メモ: ${esc(a.note)}</span>` : ""}${a.correct === undefined ? "" : a.correct ? " ✅" : " ❌"}</td></tr>`;
+  }).join("");
+  return rows ? `<div class="md-table-wrap"><table class="md-table summary-table"><thead><tr><th>問い</th><th>回答</th></tr></thead><tbody>${rows}</tbody></table></div>` : "";
+}
+
+async function go(i) {
+  current = Math.max(0, Math.min(steps.length - 1, i)); maxReached = Math.max(maxReached, current);
+  document.querySelectorAll(".step").forEach((el, k) => el.classList.toggle("active", k === current));
+  const s = steps[current];
+  if (s.finish) document.getElementById("summary").innerHTML = summaryHTML();
+  update(); scrollTo({ top: 0, behavior: "smooth" });
+  await renderDiagrams(document.querySelector(`.step[data-index="${current}"]`));
+}
+function update() {
+  const s = steps[current];
+  document.querySelectorAll(".step-pill").forEach((p, k) => {
+    p.classList.toggle("current", k === current); p.classList.toggle("done", k < maxReached && k !== current && stepComplete(steps[k]));
+    p.disabled = k > maxReached; p.setAttribute("aria-current", k === current ? "step" : "false");
+  });
+  document.getElementById("progressBar").style.width = `${(current / (steps.length - 1)) * 100}%`;
+  document.getElementById("stepCounter").textContent = `${current + 1} / ${steps.length}`;
+  document.getElementById("prevBtn").disabled = current === 0;
+  const ungraded = (s.questions ?? []).filter((q) => q.correct && !checked.has(q.id));
+  const checkBtn = document.getElementById("checkBtn"); checkBtn.hidden = !ungraded.length;
+  checkBtn.disabled = !ungraded.every(isAnswered);
+  const next = document.getElementById("nextBtn");
+  next.innerHTML = s.finish ? '<span class="material-symbols-outlined">send</span>送信' : '次へ<span class="material-symbols-outlined" style="margin:0 -8px 0 0">arrow_forward</span>';
+  next.disabled = !stepComplete(s) || (s.finish && document.body.dataset.sent === "1");
+}
+
+async function submit() {
+  const payload = { kind: data.kind, title: data.title, submittedAt: new Date().toISOString(), answers };
+  const endpoint = data.submit?.endpoint;
+  if (endpoint && location.protocol.startsWith("http")) {
+    try {
+      const r = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      if (r.ok) { document.body.dataset.sent = "1"; update(); snackbar("送信しました。エージェントに戻ってください"); return; }
+    } catch (e) { console.warn(e); }
+  }
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: `${data.kind ?? "answers"}-answers.json` });
+  a.click(); navigator.clipboard?.writeText(JSON.stringify(payload)).catch(() => {});
+  snackbar("回答をJSONで保存しました（クリップボードにもコピー）");
+}
+
+document.getElementById("steps").addEventListener("input", (e) => {
+  const box = e.target.closest(".question"); if (!box) return;
+  checked.delete(box.dataset.qid); box.querySelector(".feedback").innerHTML = "";
+  box.querySelectorAll(".option").forEach((o) => o.classList.remove("correct", "wrong"));
+  readQuestion(box.dataset.qid); update();
+});
+document.getElementById("pills").addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b && !b.disabled) go(+b.dataset.go); });
+document.getElementById("prevBtn").addEventListener("click", () => go(current - 1));
+document.getElementById("checkBtn").addEventListener("click", () => { (steps[current].questions ?? []).filter((q) => q.correct).forEach(grade); update(); });
+document.getElementById("nextBtn").addEventListener("click", () => steps[current].finish ? submit() : go(current + 1));
+addEventListener("keydown", (e) => {
+  if (e.target.matches("textarea, input[type=text]") || e.target.closest(".diagram-viewport")) return;
+  if (e.key === "ArrowRight" && !document.getElementById("nextBtn").disabled && !steps[current].finish) go(current + 1);
+  if (e.key === "ArrowLeft" && current > 0) go(current - 1);
+});
+allQuestions.forEach((q) => readQuestion(q.id));
+await go(0);
+</script>
+</body>
+</html>

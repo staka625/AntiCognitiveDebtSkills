@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<!--
+  Material Design 3 stepper template (wizard / lesson / guided review / tour).
+  The page is rendered from the JSON in <script id="page-data">. Replace that JSON only.
+  Schema: see the "Stepper data" section of the skill that uses this file.
+  Answers are POSTed to data.submit.endpoint when served by serve.mjs; otherwise downloaded as JSON.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&family=Roboto+Mono&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0" rel="stylesheet">
+<style>
+/*@include md3.css*/
+</style>
+</head>
+<body>
+<header class="md-top-app-bar" id="appBar">
+  <span class="material-symbols-outlined" id="kindIcon" aria-hidden="true">checklist</span>
+  <h1 class="title md-title-large" id="appTitle" style="margin:0"></h1>
+  <button class="md-icon-button md-state" id="themeToggle" aria-label="テーマ切替" title="テーマ切替"><span class="material-symbols-outlined">dark_mode</span></button>
+</header>
+
+<div class="stepper-shell">
+  <div class="stepper-head">
+    <div class="md-linear-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"><span id="progressBar" style="width:0"></span></div>
+    <nav class="stepper-pills" id="pills" aria-label="ステップ"></nav>
+  </div>
+  <main id="steps"></main>
+</div>
+
+<div class="step-actions">
+  <div class="inner">
+    <button class="md-button text md-state" id="prevBtn"><span class="material-symbols-outlined">arrow_back</span>戻る</button>
+    <span class="spacer md-body-medium" id="stepCounter"></span>
+    <button class="md-button tonal md-state" id="checkBtn" hidden><span class="material-symbols-outlined">fact_check</span>答え合わせ</button>
+    <button class="md-button filled md-state" id="nextBtn">次へ<span class="material-symbols-outlined" style="margin:0 -8px 0 0">arrow_forward</span></button>
+  </div>
+</div>
+<div class="md-snackbar md-body-medium" id="snackbar" role="status"></div>
+
+<script type="application/json" id="page-data">
+{
+  "title": "サンプル: API レート制限の設計",
+  "kind": "wizard",
+  "intro": "<p>前提が決まった問いだけを1問ずつ出します。しっくりこない場合は「その他」とメモを使ってください。</p>",
+  "steps": [
+    {
+      "id": "algorithm",
+      "label": "制限方式",
+      "title": "レート制限の方式をどうしますか？",
+      "body": "<p>公開 API に回数制限を入れます。瞬間的なアクセス集中をどこまで許すかと、実装の単純さが論点です。</p>",
+      "tables": [
+        {
+          "caption": "比較",
+          "columns": [
+            "方式",
+            "集中への強さ",
+            "実装"
+          ],
+          "rows": [
+            [
+              "固定ウィンドウ",
+              "境界で2倍まで通る",
+              "単純"
+            ],
+            [
+              "トークンバケット",
+              "平均を保ちつつ小さな集中を許す",
+              "やや複雑"
+            ]
+          ]
+        }
+      ],
+      "diagrams": [
+        {
+          "caption": "リクエスト判定の流れ（トークンバケット）",
+          "mermaid": "sequenceDiagram\n  participant C as クライアント\n  participant G as ゲートウェイ\n  participant R as Redis\n  C->>G: リクエスト\n  G->>R: トークンを1つ取り出す\n  R-->>G: 残り数\n  alt 残りあり\n    G-->>C: 200\n  else 残りなし\n    G-->>C: 429 Retry-After\n  end"
+        }
+      ],
+      "questions": [
+        {
+          "id": "rate_algorithm",
+          "type": "single",
+          "required": true,
+          "prompt": "方式",
+          "options": [
+            {
+              "value": "token_bucket",
+              "label": "トークンバケット",
+              "description": "平均レートを守りつつ短い集中は許容",
+              "recommended": true
+            },
+            {
+              "value": "fixed_window",
+              "label": "固定ウィンドウ",
+              "description": "1分ごとにカウンタをリセット"
+            }
+          ],
+          "allowOther": true,
+          "notes": true
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "label": "理解の確認",
+      "title": "確認問題",
+      "body": "<p>レッスンやレビューでは <code>correct</code> を付けると答え合わせができます。</p>",
+      "questions": [
+        {
+          "id": "q_check",
+          "type": "single",
+          "required": true,
+          "prompt": "固定ウィンドウ（1分100回）で、最悪どれだけのリクエストが短時間に通り得る？",
+          "options": [
+            {
+              "value": "a",
+              "label": "境界をまたいだ約2秒で200回"
+            },
+            {
+              "value": "b",
+              "label": "どの瞬間でも100回まで"
+            }
+          ],
+          "correct": [
+            "a"
+          ],
+          "explanation": "<p>ウィンドウ末尾の100回と次のウィンドウ先頭の100回が連続し得ます。</p>"
+        },
+        {
+          "id": "q_free",
+          "type": "text",
+          "prompt": "自分の言葉で: なぜその方式を選ぶのか",
+          "required": false
+        }
+      ]
+    }
+  ],
+  "finish": {
+    "title": "回答を送信",
+    "body": "<p>送信するとエージェントに回答が渡ります。</p>"
+  },
+  "submit": {
+    "endpoint": "/submit"
+  }
+}
+</script>
+<script type="module">
+/*@include core.js*/
+/*@include stepper.js*/
+</script>
+</body>
+</html>

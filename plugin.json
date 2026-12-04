@@ -1,0 +1,23 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "anti-cognitive-debt",
+  "version": "0.1.0",
+  "description": "Skills that keep humans understanding AI-built software: PFD planning with explicit rationale, wizard-style design decisions, just-in-time lessons, and guided code review.",
+  "author": {
+    "name": "staka625",
+    "url": "https://github.com/staka625"
+  },
+  "homepage": "https://github.com/staka625/AntiCognitiveDebtSkills",
+  "repository": "https://github.com/staka625/AntiCognitiveDebtSkills",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "cognitive-debt",
+    "ai-driven-development",
+    "pfd",
+    "design-decisions",
+    "code-review",
+    "mermaid",
+    "material-design-3"
+  ]
+}

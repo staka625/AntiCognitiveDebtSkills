@@ -1,0 +1,4 @@
+node_modules/
+.share-data/
+*.answers.json
+.DS_Store

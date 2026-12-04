@@ -1,0 +1,15 @@
+{
+  "name": "staka625",
+  "owner": {
+    "name": "staka625"
+  },
+  "description": "Skills that keep humans understanding AI-built software: PFD planning with explicit rationale, wizard-style design decisions, just-in-time lessons, and guided code review.",
+  "plugins": [
+    {
+      "name": "anti-cognitive-debt",
+      "source": "./",
+      "description": "Skills that keep humans understanding AI-built software: PFD planning with explicit rationale, wizard-style design decisions, just-in-time lessons, and guided code review.",
+      "version": "0.1.0"
+    }
+  ]
+}
